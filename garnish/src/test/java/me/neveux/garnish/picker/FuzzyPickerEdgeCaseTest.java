@@ -24,15 +24,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * Edge-case tests for FuzzyPicker targeting two bugs:
- *
- * <p>1. selection() can return a negative list index when list.selected() is negative — the fix is
- * Math.max(0, list.selected()).
- *
- * <p>2. computeFiltered passes null results from toText.apply() directly into the matcher as the
- * candidate string — the fix is to skip null results.
- */
 @DisplayName("FuzzyPicker — edge-case regressions")
 class FuzzyPickerEdgeCaseTest {
 
@@ -68,27 +59,6 @@ class FuzzyPickerEdgeCaseTest {
   @DisplayName("selection() clamps list index to non-negative")
   class SelectionClamp {
 
-    /**
-     * FuzzyPicker.selection() currently does: int index = Math.min(list.selected(), filtered.size()
-     * - 1);
-     *
-     * <p>The fix must be: int index = Math.max(0, Math.min(list.selected(), filtered.size() - 1));
-     *
-     * <p>These tests verify the invariant: selection() always returns the first item (not empty)
-     * when the list cursor is driven to the minimum possible value via multiple UP keypresses on a
-     * non-empty result set.
-     *
-     * <p>Currently ListElement.selectPrevious() appears to already clamp at 0 internally, so these
-     * tests happen to pass without the Math.max(0, ...) guard in FuzzyPicker.selection(). However,
-     * if that Tamboui behaviour ever changes (or selectPrevious() starts returning -1), FuzzyPicker
-     * without the guard would throw IndexOutOfBoundsException while the guarded version would not.
-     * These tests document and enforce that invariant.
-     *
-     * <p>NOTE: Because ListElement already guards against negative indices, these tests currently
-     * pass even without the Math.max(0,...) fix in FuzzyPicker. The intent of the production fix is
-     * to add a defensive guard in FuzzyPicker itself, independent of Tamboui internals. The
-     * null-guard tests in NullToTextResult are the harder-failing Wave 1 cases for FuzzyPicker.
-     */
     @Test
     @DisplayName("selection() remains non-empty after repeated UP keypresses at top of list")
     void selection_isNonEmpty_afterRepeatedUpAtTopOfList() {
@@ -128,15 +98,6 @@ class FuzzyPickerEdgeCaseTest {
   @DisplayName("computeFiltered skips items whose toText result is null")
   class NullToTextResult {
 
-    /**
-     * FuzzyPicker.computeFiltered() currently calls: active.match(q, toText.apply(item)) without
-     * checking whether toText.apply() returned null.
-     *
-     * <p>Passing null as the candidate to the matcher causes a NullPointerException inside
-     * FzfV2Matcher (or any matcher that calls String methods on candidate).
-     *
-     * <p>The fix is to skip items where toText.apply() returns null.
-     */
     @Test
     @DisplayName("matchCount() skips null-text items without throwing")
     void computeFiltered_skipsNullToTextResult_noException() {

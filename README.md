@@ -2,6 +2,8 @@
 
 [Tamboui](https://github.com/tamboui/tamboui) is a solid TUI toolkit for Java, but it stops at primitives — layouts, inputs, lists. garnish sits on top of it and provides higher-level, reusable components for building terminal UIs. Personal library; components get added when there's a real need.
 
+![garnish FuzzyPicker demo](docs/demo.gif)
+
 ## Modules
 
 | Module | Description |
