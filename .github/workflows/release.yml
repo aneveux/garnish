@@ -53,7 +53,7 @@ jobs:
       - name: Generate javadoc
         run: mvn -B -pl garnish -am javadoc:javadoc -DskipTests
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: garnish/target/site/apidocs
       - name: Deploy to GitHub Pages
