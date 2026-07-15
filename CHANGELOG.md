@@ -4,7 +4,7 @@ All notable changes to garnish are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0] - 2026-06-29
 
 ### Added
 - **FuzzyPicker** — inline fzf-style fuzzy selector for Tamboui.
@@ -30,4 +30,4 @@ All notable changes to garnish are documented here. The format follows
 - Maven Central publishing is prepared but deferred until the Tamboui dependency reaches a
   non-snapshot release.
 
-[Unreleased]: https://github.com/aneveux/garnish/commits/main
+[0.1.0]: https://github.com/aneveux/garnish/releases/tag/v0.1.0

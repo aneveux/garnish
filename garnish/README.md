@@ -8,9 +8,8 @@ The first component is **FuzzyPicker**: an inline, fzf-style fuzzy selector with
 faithful port of fzf's v2 ranking algorithm, match highlighting, preview panes, themes,
 single and multi-select, and GraalVM native-image support.
 
-> **Status:** pre-1.0. The API is still settling. Published on GitHub; not yet on Maven
-> Central (it depends on a Tamboui snapshot, which Central won't accept — see
-> [Releases](#releasing)).
+> **Status:** v0.1.0. Published on GitHub. Not yet on Maven Central — it depends on
+> a Tamboui snapshot, which Central won't accept (see [Releasing](#releasing)).
 
 ## Requirements
 
@@ -26,7 +25,7 @@ application (the demo uses `tamboui-jline3-backend`).
 <dependency>
   <groupId>me.neveux</groupId>
   <artifactId>garnish</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
