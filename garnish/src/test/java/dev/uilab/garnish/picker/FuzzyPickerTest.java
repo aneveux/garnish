@@ -17,8 +17,11 @@ import dev.tamboui.css.engine.StyleEngine;
 import dev.tamboui.terminal.Frame;
 import dev.tamboui.toolkit.element.DefaultRenderContext;
 import dev.tamboui.toolkit.element.RenderContext;
+import dev.tamboui.toolkit.elements.Column;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.RenderThreadTestAccess;
+import dev.tamboui.tui.bindings.BindingSets;
+import dev.tamboui.tui.bindings.Bindings;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
@@ -27,6 +30,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import dev.uilab.garnish.fuzzy.CaseMode;
+
+import static dev.tamboui.toolkit.Toolkit.column;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -293,6 +298,42 @@ class FuzzyPickerTest {
         assertThat(picker.toggledItems()).isEmpty();
     }
 
+    @Test
+    void escape_inMultiSelect_withToggledItems_clearsSelection() {
+        FuzzyPicker<String> picker = picker(FRUITS).multiSelect(true);
+        press(picker, KeyCode.TAB); // toggle apple
+        press(picker, KeyCode.TAB); // toggle apricot
+        press(picker, KeyCode.ESCAPE);
+        assertThat(picker.toggledItems()).isEmpty();
+    }
+
+    @Test
+    void escape_inMultiSelect_withToggledItems_doesNotCancel() {
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        FuzzyPicker<String> picker = picker(FRUITS).multiSelect(true).onCancel(() -> cancelled.set(true));
+        press(picker, KeyCode.TAB); // toggle apple
+        press(picker, KeyCode.ESCAPE);
+        assertThat(cancelled).isFalse();
+    }
+
+    @Test
+    void escape_inMultiSelect_withNothingToggled_cancels() {
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        FuzzyPicker<String> picker = picker(FRUITS).multiSelect(true).onCancel(() -> cancelled.set(true));
+        press(picker, KeyCode.ESCAPE);
+        assertThat(cancelled).isTrue();
+    }
+
+    @Test
+    void escape_twice_inMultiSelect_cancels() {
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        FuzzyPicker<String> picker = picker(FRUITS).multiSelect(true).onCancel(() -> cancelled.set(true));
+        press(picker, KeyCode.TAB); // toggle apple
+        press(picker, KeyCode.ESCAPE); // clears selection, does not cancel
+        press(picker, KeyCode.ESCAPE); // now cancels
+        assertThat(cancelled).isTrue();
+    }
+
     // ── CSS theming ─────────────────────────────────────────────────────────
 
     @Test
@@ -499,5 +540,188 @@ class FuzzyPickerTest {
     void reverse_rendersWithoutError() {
         FuzzyPicker<String> picker = picker(FRUITS).reverse(true);
         assertThat(renderToText(picker, 40, 12)).contains("apple");
+    }
+
+    // ── UI polish (plan #003) ──────────────────────────────────────────────────
+
+    @Test
+    void tab_togglesItem_whenEmbeddedInColumn() {
+        FuzzyPicker<String> picker = picker(FRUITS).multiSelect(true);
+        picker.matchCount(); // force initial refilter so selection is seeded
+        Column wrapper = column(picker);
+        wrapper.handleKeyEvent(new KeyEvent(KeyCode.TAB, KeyModifiers.NONE, 0), true);
+        assertThat(picker.toggledItems())
+                .as("TAB dispatched through Column wrapper must toggle the highlighted item")
+                .isNotEmpty();
+    }
+
+    @Test
+    void icons_minimal_changesPointerAndMarkers() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .multiSelect(true)
+                .icons(PickerIcons.minimal());
+        press(picker, KeyCode.TAB);
+        String rendered = renderToText(picker, 40, 12);
+        assertThat(rendered)
+                .as("minimal icon preset must not contain the default filled-circle marker")
+                .doesNotContain("◉");
+    }
+
+    @Test
+    void visibleItems_setsFiveRows_heightIsSix() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .visibleItems(5);
+        var size = picker.preferredSize(80, 20, RenderContext.empty());
+        assertThat(size.height())
+                .as("5 visible list rows + 1 query row must produce height 6")
+                .isEqualTo(6);
+    }
+
+    @Test
+    void visibleItems_withHeader_heightIsSeven() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .visibleItems(5)
+                .header("Pick:");
+        var size = picker.preferredSize(80, 20, RenderContext.empty());
+        assertThat(size.height())
+                .as("5 visible list rows + 1 query row + 1 header row must produce height 7")
+                .isEqualTo(7);
+    }
+
+    @Test
+    void inputBorder_true_producesBorderCharInBuffer() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .inputBorder(true);
+        Buffer buffer = Buffer.empty(Rect.of(40, 10));
+        Frame frame = Frame.forTesting(buffer);
+        picker.render(frame, frame.area(), RenderContext.empty());
+
+        boolean foundBorder = false;
+        outer:
+        for (int y = 0; y < 3; y++) {
+            for (int x = 0; x < buffer.area().width(); x++) {
+                String s = buffer.get(x, y).symbol();
+                if ("─".equals(s) || "│".equals(s) || "┌".equals(s) || "┐".equals(s)
+                        || "└".equals(s) || "┘".equals(s)
+                        || "╭".equals(s) || "╮".equals(s) || "╰".equals(s) || "╯".equals(s)) {
+                    foundBorder = true;
+                    break outer;
+                }
+            }
+        }
+        assertThat(foundBorder)
+                .as("inputBorder(true) must render a box-drawing character in the input area rows")
+                .isTrue();
+    }
+
+    @Test
+    void listBorder_true_producesBorderCharInBuffer() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .listBorder(true);
+        Buffer buffer = Buffer.empty(Rect.of(40, 12));
+        Frame frame = Frame.forTesting(buffer);
+        picker.render(frame, frame.area(), RenderContext.empty());
+
+        boolean foundBorder = false;
+        outer:
+        for (int y = 0; y < buffer.area().height(); y++) {
+            for (int x = 0; x < buffer.area().width(); x++) {
+                String s = buffer.get(x, y).symbol();
+                if ("─".equals(s) || "│".equals(s) || "┌".equals(s) || "┐".equals(s)
+                        || "└".equals(s) || "┘".equals(s)
+                        || "╭".equals(s) || "╮".equals(s) || "╰".equals(s) || "╯".equals(s)) {
+                    foundBorder = true;
+                    break outer;
+                }
+            }
+        }
+        assertThat(foundBorder)
+                .as("listBorder(true) must render at least one box-drawing character")
+                .isTrue();
+    }
+
+    @Test
+    void previewWidth_fortyPercent_rendersPreviewPane() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .preview(fruit -> "PREVIEW:" + fruit)
+                .previewWidth(40);
+        Buffer buffer = Buffer.empty(Rect.of(80, 12));
+        Frame frame = Frame.forTesting(buffer);
+        picker.render(frame, frame.area(), RenderContext.empty());
+
+        boolean foundContentInRightHalf = false;
+        outer:
+        for (int y = 0; y < buffer.area().height(); y++) {
+            for (int x = 40; x < buffer.area().width(); x++) {
+                String s = buffer.get(x, y).symbol();
+                if (s != null && !s.isBlank()) {
+                    foundContentInRightHalf = true;
+                    break outer;
+                }
+            }
+        }
+        assertThat(foundContentInRightHalf)
+                .as("previewWidth(40) must cause the right half of the buffer to contain preview content")
+                .isTrue();
+    }
+
+    // ── plan #004: TAB routing + layout ──────────────────────────────────────
+
+    @Test
+    void tab_withUnboundFocusNext_isHandledByPicker() {
+        Bindings noFocusNext = BindingSets.defaults().toBuilder().unbind("focusNext").build();
+        KeyEvent tab = new KeyEvent(KeyCode.TAB, KeyModifiers.NONE, 0, noFocusNext);
+
+        assertThat(tab.isFocusNext())
+                .as("sanity: TAB with focusNext unbound must NOT match isFocusNext()")
+                .isFalse();
+        assertThat(tab.isKey(KeyCode.TAB))
+                .as("sanity: isKey(TAB) checks key code only, independent of bindings")
+                .isTrue();
+
+        FuzzyPicker<String> picker = picker(FRUITS).multiSelect(true);
+        picker.matchCount(); // seed the filter so a selection exists
+
+        picker.handleKeyEvent(tab, true);
+
+        assertThat(picker.toggledItems())
+                .as("TAB with unbound focusNext must still toggle the highlighted item via isKey(TAB)")
+                .isNotEmpty();
+    }
+
+    @Test
+    void previewRight_queryRowIsFullWidth() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .preview(item -> "PREVIEW_TEXT")
+                .previewPosition(PreviewPosition.RIGHT);
+
+        Buffer buffer = Buffer.empty(Rect.of(80, 15));
+        Frame frame = Frame.forTesting(buffer);
+        picker.render(frame, frame.area(), RenderContext.empty());
+
+        // Row 0 is the query row. After fix, it is full-width — no preview border chars there.
+        boolean foundBorderInQueryRow = false;
+        for (int x = 0; x < buffer.area().width(); x++) {
+            String s = buffer.get(x, 0).symbol();
+            if ("│".equals(s) || "╭".equals(s) || "╮".equals(s) || "╰".equals(s) || "╯".equals(s)) {
+                foundBorderInQueryRow = true;
+                break;
+            }
+        }
+        assertThat(foundBorderInQueryRow)
+                .as("query row (row 0) must not contain preview-pane border characters when preview=RIGHT; "
+                        + "if it does, the query is confined to the left half of the horizontal split")
+                .isFalse();
+    }
+
+    @Test
+    void visibleItems_withInputBorder_heightAccountsForBorderRows() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .visibleItems(5)
+                .inputBorder(true);
+        var size = picker.preferredSize(80, 20, RenderContext.empty());
+        assertThat(size.height())
+                .as("5 visible list rows + 1 query row + 2 border rows (top + bottom) must produce height 8")
+                .isEqualTo(8);
     }
 }

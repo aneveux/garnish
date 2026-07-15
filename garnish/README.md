@@ -133,6 +133,21 @@ null fall through to CSS and then the built-in defaults.
 picker.theme(PickerTheme.gruvbox().withMatch(Style.EMPTY.fg(Color.PINK)));
 ```
 
+### Icons
+
+`PickerIcons` is a record with `pointer`, `selectedMarker`, and `unselectedMarker` fields.
+Null fields keep the current value. Factory methods:
+
+| Factory | pointer | selectedMarker | unselectedMarker |
+|---|---|---|---|
+| `PickerIcons.defaults()` | `"▶ "` | `"◉ "` | `"○ "` |
+| `PickerIcons.minimal()` | `"  "` | `"* "` | `"  "` |
+| `PickerIcons.nerd()` | Nerd Font glyph | Nerd Font glyph | Nerd Font glyph |
+
+```java
+picker.icons(PickerIcons.minimal());
+```
+
 ## Keys
 
 | Key | Action |
@@ -168,11 +183,18 @@ picker.theme(PickerTheme.gruvbox().withMatch(Style.EMPTY.fg(Color.PINK)));
 | `multiSelect(boolean)` | `false` | Tab toggles, `onSelectMany` returns the set |
 | `scrollbar(ScrollBarPolicy)` | as needed | result-list scrollbar policy |
 | `scrollbarThumbColor(Color)` | — | scrollbar thumb color |
+| `icons(PickerIcons)` | — | apply an icon preset; null fields keep current value |
+| `visibleItems(int)` | — | set the number of visible list rows; `preferredSize` returns `n + fixedRows()` |
+| `inputBorder(boolean)` | `false` | wrap the query row in a rounded border |
+| `listBorder(boolean)` | `false` | wrap the results list in a rounded border |
+| `borderColor(Color)` | `null` | color applied to both the input and list borders |
 | `preview(Function<T,String>)` | — | preview pane for the highlighted item |
 | `previewPosition(PreviewPosition)` | `RIGHT` | where the preview pane sits (`RIGHT`, `BOTTOM`, `NONE`) |
 | `previewSize(Constraint)` | 50% | size of the preview pane split |
+| `previewWidth(int)` | — | shortcut for `previewSize(Constraint.percentage(n))` |
 | `previewTitle(String)` | `""` | title shown above the preview pane |
 | `previewBorder(boolean)` | `true` | show border around the preview pane |
+| `previewMarkdown(boolean)` | `false` | convert preview content from Markdown to Tamboui markup before display |
 | `onSelect(Consumer<T>)` | (none) | called with the chosen item |
 | `onSelectMany(Consumer<List<T>>)` | (none) | called with the toggled set |
 | `onCancel(Runnable)` | (none) | called on Esc |

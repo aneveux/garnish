@@ -9,9 +9,13 @@ import java.util.List;
 import dev.tamboui.style.Color;
 import dev.tamboui.toolkit.app.InlineApp;
 import dev.tamboui.toolkit.element.Element;
+import dev.tamboui.tui.InlineTuiConfig;
+import dev.tamboui.tui.bindings.BindingSets;
+import dev.tamboui.tui.bindings.Bindings;
 
 import dev.uilab.garnish.picker.FuzzyPicker;
 import dev.uilab.garnish.picker.Garnish;
+import dev.uilab.garnish.picker.PickerIcons;
 import dev.uilab.garnish.theme.PickerTheme;
 
 import static dev.tamboui.toolkit.Toolkit.column;
@@ -44,7 +48,12 @@ public class InlineDemo extends InlineApp {
             .showCounter(true)
             .header("Pick commands  ('exact ^prefix suffix$ !negate  |  space = AND)")
             .theme(PickerTheme.dracula())
-            .preview(cmd -> "Command:\n  " + cmd + "\n\nPress Enter to run, Tab to mark.")
+            .icons(PickerIcons.defaults())
+            .inputBorder(true)
+            .listBorder(true)
+            .preview(cmd -> "# " + cmd + "\n\n**Usage:**\n  `" + cmd + "`\n\n*Press Enter to run, Tab to mark.*")
+            .previewMarkdown(true)
+            .previewWidth(45)
             .previewPosition(dev.uilab.garnish.picker.PreviewPosition.RIGHT)
             .onSelectMany(this::onChoose)
             .onCancel(this::quit);
@@ -53,6 +62,14 @@ public class InlineDemo extends InlineApp {
         roundCount++;
         println(markupText(
                 "[dim]" + roundCount + ".[/dim]  ran [cyan]" + String.join(", ", commands) + "[/cyan]"));
+    }
+
+    @Override
+    protected InlineTuiConfig configure(int height) {
+        Bindings noFocusNext = BindingSets.defaults().toBuilder().unbind("focusNext").build();
+        return InlineTuiConfig.builder(height)
+                .bindings(noFocusNext)
+                .build();
     }
 
     @Override

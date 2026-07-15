@@ -17,3 +17,5 @@ jobs:
           cache: maven
       - name: Build and test
         run: mvn -B verify -pl garnish -am
+      - name: Validate javadoc
+        run: mvn -B -pl garnish -am javadoc:javadoc -q -DskipTests

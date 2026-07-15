@@ -29,6 +29,9 @@ import dev.tamboui.toolkit.elements.Panel;
 import dev.tamboui.toolkit.elements.TextInputElement;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.bindings.Actions;
+import dev.tamboui.tui.bindings.BindingSets;
+import dev.tamboui.tui.bindings.Bindings;
+import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.MouseEvent;
 import dev.tamboui.widgets.common.ScrollBarPolicy;
@@ -44,6 +47,7 @@ import dev.uilab.garnish.theme.PickerTheme;
 
 import static dev.tamboui.toolkit.Toolkit.column;
 import static dev.tamboui.toolkit.Toolkit.handleTextInputKey;
+import static dev.tamboui.toolkit.Toolkit.markupText;
 import static dev.tamboui.toolkit.Toolkit.panel;
 import static dev.tamboui.toolkit.Toolkit.richText;
 import static dev.tamboui.toolkit.Toolkit.row;
@@ -124,6 +128,12 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
     private Constraint previewSize = Constraint.percentage(50);
     private String previewTitle = "";
     private boolean previewBorder = true;
+
+    private Integer listHeight; // set by visibleItems(); null = use height
+    private boolean inputBorder = false;
+    private boolean listBorder = false;
+    private Color borderColor = null;
+    private boolean previewMarkdown = false;
 
     private final LinkedHashSet<T> toggled = new LinkedHashSet<>();
 
@@ -266,6 +276,73 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
     public FuzzyPicker<T> previewBorder(boolean previewBorder) {
         this.previewBorder = previewBorder;
         return this;
+    }
+
+    /**
+     * Applies a {@link PickerIcons} preset. Each non-null field in the record
+     * overrides the corresponding icon; null fields are left unchanged.
+     */
+    public FuzzyPicker<T> icons(PickerIcons icons) {
+        if (icons == null) {
+            return this;
+        }
+        if (icons.pointer() != null) {
+            this.list.highlightSymbol(icons.pointer());
+        }
+        if (icons.selectedMarker() != null || icons.unselectedMarker() != null) {
+            markers(
+                    icons.selectedMarker() != null ? icons.selectedMarker() : selectedMarker,
+                    icons.unselectedMarker() != null ? icons.unselectedMarker() : unselectedMarker);
+        }
+        return this;
+    }
+
+    /**
+     * Sets the number of visible list rows. When set, {@link #preferredSize} returns
+     * {@code visibleItems + fixedRows()} rather than the configured {@link #height}.
+     *
+     * @param n the number of list rows to show
+     */
+    public FuzzyPicker<T> visibleItems(int n) {
+        this.listHeight = Math.max(1, n);
+        return this;
+    }
+
+    /** Wraps the query row in a rounded border panel when {@code true}. */
+    public FuzzyPicker<T> inputBorder(boolean inputBorder) {
+        this.inputBorder = inputBorder;
+        return this;
+    }
+
+    /** Wraps the results list in a rounded border panel when {@code true}. */
+    public FuzzyPicker<T> listBorder(boolean listBorder) {
+        this.listBorder = listBorder;
+        return this;
+    }
+
+    /** Sets the color applied to both the input and list borders. */
+    public FuzzyPicker<T> borderColor(Color borderColor) {
+        this.borderColor = borderColor;
+        return this;
+    }
+
+    /**
+     * When {@code true}, preview content is passed through {@link MarkdownRenderer}
+     * before display, converting common Markdown patterns to Tamboui markup.
+     */
+    public FuzzyPicker<T> previewMarkdown(boolean previewMarkdown) {
+        this.previewMarkdown = previewMarkdown;
+        return this;
+    }
+
+    /**
+     * Convenience: sets the preview pane split to the given percentage.
+     * Delegates to {@link #previewSize(Constraint)}.
+     *
+     * @param percent percentage of total width/height allocated to the preview pane
+     */
+    public FuzzyPicker<T> previewWidth(int percent) {
+        return previewSize(Constraint.percentage(percent));
     }
 
     /**
@@ -483,9 +560,17 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
 
     // ── rendering ─────────────────────────────────────────────────────────
 
+    /** Returns the number of fixed non-list rows (query row + optional header row + border rows). */
+    private int fixedRows() {
+        return 1 + (header.isEmpty() ? 0 : 1)
+                + (inputBorder ? 2 : 0)
+                + (listBorder ? 2 : 0);
+    }
+
     @Override
     public Size preferredSize(int availableWidth, int availableHeight, RenderContext context) {
-        return Size.of(availableWidth, height);
+        int h = listHeight != null ? listHeight + fixedRows() : height;
+        return Size.of(availableWidth, h);
     }
 
     @Override
@@ -499,36 +584,92 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
         effectiveCounterStyle = resolveEffectiveStyle(context, "counter", counterStyle, DEFAULT_COUNTER_STYLE);
         refilterIfNeeded();
 
-        StyledElement<?> body = previewEnabled() ? withPreview(buildMainColumn()) : buildMainColumn();
-        context.renderChild(body, frame, area);
+        context.renderChild(buildLayout(), frame, area);
     }
 
-    private StyledElement<?> buildMainColumn() {
+    private StyledElement<?> buildLayout() {
+        StyledElement<?> queryRow = buildQueryRow();
+        StyledElement<?> results = buildResultsArea();
+
+        if (!previewEnabled()) {
+            List<Element> rows = new ArrayList<>();
+            if (!header.isEmpty()) {
+                rows.add(text(header).style(effectiveHeaderStyle).constraint(Constraint.length(1)));
+            }
+            if (reverse) {
+                rows.add(results);
+                rows.add(queryRow);
+            } else {
+                rows.add(queryRow);
+                rows.add(results);
+            }
+            return column(rows.toArray(new Element[0]));
+        }
+
+        StyledElement<?> pane = previewPane();
+
+        if (previewPosition == PreviewPosition.BOTTOM) {
+            List<Element> rows = new ArrayList<>();
+            if (!header.isEmpty()) {
+                rows.add(text(header).style(effectiveHeaderStyle).constraint(Constraint.length(1)));
+            }
+            if (reverse) {
+                rows.add(results.constraint(Constraint.fill()));
+                rows.add(queryRow);
+            } else {
+                rows.add(queryRow);
+                rows.add(results.constraint(Constraint.fill()));
+            }
+            rows.add(pane.constraint(previewSize));
+            return column(rows.toArray(new Element[0]));
+        }
+
+        // RIGHT (default): query row is full-width above the horizontal split
+        List<Element> outerRows = new ArrayList<>();
+        if (!header.isEmpty()) {
+            outerRows.add(text(header).style(effectiveHeaderStyle).constraint(Constraint.length(1)));
+        }
+        StyledElement<?> splitRow = row(
+                results.constraint(Constraint.fill()),
+                pane.constraint(previewSize)
+        ).constraint(Constraint.fill());
+
+        if (reverse) {
+            outerRows.add(splitRow);
+            outerRows.add(queryRow);
+        } else {
+            outerRows.add(queryRow);
+            outerRows.add(splitRow);
+        }
+        return column(outerRows.toArray(new Element[0]));
+    }
+
+    private StyledElement<?> buildQueryRow() {
         TextInputElement input = new TextInputElement(query)
                 .placeholder(placeholder)
                 .placeholderStyle(effectivePlaceholderStyle)
                 .focusable(false)
                 .cursorRequiresFocus(false);
 
-        StyledElement<?> queryRow = showCounter
+        StyledElement<?> rawQueryRow = showCounter
                 ? row(text(prompt).style(effectivePromptStyle), input,
                         text(counterText()).style(effectiveCounterStyle)).constraint(Constraint.length(1))
                 : row(text(prompt).style(effectivePromptStyle), input).constraint(Constraint.length(1));
 
-        StyledElement<?> results = resultsArea();
+        return inputBorder ? wrapInBorder(rawQueryRow) : rawQueryRow;
+    }
 
-        List<Element> rows = new ArrayList<>();
-        if (!header.isEmpty()) {
-            rows.add(text(header).style(effectiveHeaderStyle).constraint(Constraint.length(1)));
+    private StyledElement<?> buildResultsArea() {
+        StyledElement<?> rawResults = resultsArea();
+        return listBorder ? wrapInBorder(rawResults) : rawResults;
+    }
+
+    private Panel wrapInBorder(StyledElement<?> inner) {
+        Panel panel = panel(inner).rounded();
+        if (borderColor != null) {
+            panel.borderColor(borderColor);
         }
-        if (reverse) {
-            rows.add(results);
-            rows.add(queryRow);
-        } else {
-            rows.add(queryRow);
-            rows.add(results);
-        }
-        return column(rows.toArray(new Element[0]));
+        return panel;
     }
 
     private StyledElement<?> resultsArea() {
@@ -546,16 +687,11 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
         return preview != null && previewPosition != PreviewPosition.NONE;
     }
 
-    private StyledElement<?> withPreview(StyledElement<?> main) {
-        StyledElement<?> pane = previewPane();
-        return previewPosition == PreviewPosition.BOTTOM
-                ? column(main.constraint(Constraint.fill()), pane.constraint(previewSize))
-                : row(main.constraint(Constraint.fill()), pane.constraint(previewSize));
-    }
-
     private StyledElement<?> previewPane() {
         String content = selection().map(preview).orElse("");
-        StyledElement<?> body = richText(content);
+        StyledElement<?> body = previewMarkdown
+                ? markupText(MarkdownRenderer.render(content))
+                : richText(content);
         if (!previewBorder) {
             return body;
         }
@@ -592,7 +728,7 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
             }
             return EventResult.HANDLED;
         }
-        if (multiSelect && event.isFocusNext()) {
+        if (multiSelect && event.isKey(KeyCode.TAB)) {
             toggleCurrent();
             return EventResult.HANDLED;
         }
@@ -601,6 +737,10 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
             return EventResult.HANDLED;
         }
         if (event.isCancel()) {
+            if (multiSelect && !toggled.isEmpty()) {
+                toggled.clear();
+                return EventResult.HANDLED;
+            }
             onCancel.run();
             return EventResult.HANDLED;
         }
@@ -687,8 +827,12 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
         Consumer<T> previousSelect = onSelect;
         Consumer<List<T>> previousSelectMany = onSelectMany;
         Runnable previousCancel = onCancel;
+        Bindings runBindings = multiSelect
+                ? BindingSets.defaults().toBuilder().unbind("focusNext").build()
+                : BindingSets.defaults();
         try (InlineToolkitRunner runner = InlineToolkitRunner.builder(height)
                 .clearOnClose(true)
+                .bindings(runBindings)
                 .build()) {
             onSelect = item -> {
                 chosen.add(item);

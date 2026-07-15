@@ -7,6 +7,7 @@ package dev.uilab.garnish.fuzzy.grammar;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import dev.uilab.garnish.fuzzy.CaseMode;
@@ -133,7 +134,7 @@ public final class GrammarMatcher implements FuzzyMatcher {
     }
 
     private String fold(String s, String pattern) {
-        return caseMode.isCaseSensitive(pattern) ? s : s.toLowerCase(java.util.Locale.ROOT);
+        return caseMode.isCaseSensitive(pattern) ? s : s.toLowerCase(Locale.ROOT);
     }
 
     private static int[] mergePositions(List<int[]> sets) {
