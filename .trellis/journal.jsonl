@@ -36,3 +36,4 @@
 {"ts":"2026-06-26T18:55:00","event":"completion","plan_id":null,"path":"simple","data":{"agents_spawned":0,"fix_cycles":0,"verdict":"none"}}
 {"ts":"2026-06-29T11:05:00","event":"completion","plan_id":null,"path":"simple","data":{"agents_spawned":0,"fix_cycles":0,"verdict":"none"}}
 {"ts":"2026-06-29T11:22:00","event":"completion","plan_id":null,"path":"simple","data":{"agents_spawned":0,"fix_cycles":0,"verdict":"none"}}
+{"ts":"2026-06-29T12:00:00","event":"completion","plan_id":"005","path":"complex","data":{"agents_spawned":1,"fix_cycles":0,"verdict":"pass"}}

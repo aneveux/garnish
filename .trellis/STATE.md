@@ -1,10 +1,10 @@
 # Trellis State
 
 ## Current
-Focus: idle — two-stage Escape in multiSelect: first Escape clears toggled selection, second Escape cancels.
+Focus: idle — v0.1.0 released; master tagged, ready to push to aneveux/garnish.
 Plan: none
 Progress: done
-Last: 2026-06-29 09:23:11
+Last: 2026-06-29 12:00:00
 
 ## Pending Decisions
 - FuzzyPicker run()/runMulti()/runResult() throws IOException narrowing: blocked by Tamboui API — InlineToolkitRunner.build() and .run() both declare `throws Exception` (not IOException). Cannot narrow without catching Exception and rethrowing, which would hide non-IO failures. Revisit when Tamboui narrows its own API.

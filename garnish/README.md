@@ -73,7 +73,7 @@ result.first().ifPresent(this::checkout);
 this:
 
 ```java
-var picker = Garnish.fuzzyPicker(commands)
+var config = PickerConfig.<String>defaults()
     .prompt("❯ ")
     .placeholder("Fuzzy-find a command…")
     .height(12)
@@ -81,6 +81,7 @@ var picker = Garnish.fuzzyPicker(commands)
     .preview(cmd -> describe(cmd))
     .onSelect(this::run)
     .onCancel(this::quit);
+var picker = Garnish.fuzzyPicker(commands, config);
 
 runner.run(() -> column(text("Commands").bold(), picker));
 ```
@@ -193,7 +194,7 @@ picker.icons(PickerIcons.minimal());
 | `previewWidth(int)` | — | shortcut for `previewSize(Constraint.percentage(n))` |
 | `previewTitle(String)` | `""` | title shown above the preview pane |
 | `previewBorder(boolean)` | `true` | show border around the preview pane |
-| `previewMarkdown(boolean)` | `false` | convert preview content from Markdown to Tamboui markup before display |
+| `previewMarkdown(boolean)` | `false` | render preview content as CommonMark/GFM via Tamboui's `MarkdownElement` |
 | `onSelect(Consumer<T>)` | (none) | called with the chosen item |
 | `onSelectMany(Consumer<List<T>>)` | (none) | called with the toggled set |
 | `onCancel(Runnable)` | (none) | called on Esc |

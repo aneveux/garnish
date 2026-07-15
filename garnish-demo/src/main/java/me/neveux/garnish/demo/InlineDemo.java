@@ -6,7 +6,6 @@ package me.neveux.garnish.demo;
 
 import java.util.List;
 
-import dev.tamboui.style.Color;
 import dev.tamboui.toolkit.app.InlineApp;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.tui.InlineTuiConfig;
@@ -15,7 +14,9 @@ import dev.tamboui.tui.bindings.Bindings;
 
 import me.neveux.garnish.picker.FuzzyPicker;
 import me.neveux.garnish.picker.Garnish;
+import me.neveux.garnish.picker.PickerConfig;
 import me.neveux.garnish.picker.PickerIcons;
+import me.neveux.garnish.picker.PreviewPosition;
 import me.neveux.garnish.theme.PickerTheme;
 
 import static dev.tamboui.toolkit.Toolkit.column;
@@ -39,24 +40,26 @@ public class InlineDemo extends InlineApp {
 
     private int roundCount = 0;
 
-    private final FuzzyPicker<String> picker = Garnish.fuzzyPicker(COMMANDS)
-            .prompt("❯ ")
-            .placeholder("Fuzzy-find commands…  (↑↓ move, Tab mark, Enter run, Esc quit)")
-            .height(12)
-            .multiSelect(true)
-            .grammar(true)
-            .showCounter(true)
-            .header("Pick commands  ('exact ^prefix suffix$ !negate  |  space = AND)")
-            .theme(PickerTheme.dracula())
-            .icons(PickerIcons.defaults())
-            .inputBorder(true)
-            .listBorder(true)
-            .preview(cmd -> "# " + cmd + "\n\n**Usage:**\n  `" + cmd + "`\n\n*Press Enter to run, Tab to mark.*")
-            .previewMarkdown(true)
-            .previewWidth(45)
-            .previewPosition(me.neveux.garnish.picker.PreviewPosition.RIGHT)
-            .onSelectMany(this::onChoose)
-            .onCancel(this::quit);
+    private final FuzzyPicker<String> picker = Garnish.fuzzyPicker(
+            COMMANDS,
+            PickerConfig.<String>defaults()
+                    .prompt("❯ ")
+                    .placeholder("Fuzzy-find commands…  (↑↓ move, Tab mark, Enter run, Esc quit)")
+                    .height(12)
+                    .multiSelect(true)
+                    .grammar(true)
+                    .showCounter(true)
+                    .header("Pick commands  ('exact ^prefix suffix$ !negate  |  space = AND)")
+                    .theme(PickerTheme.dracula())
+                    .icons(PickerIcons.defaults())
+                    .inputBorder(true)
+                    .listBorder(true)
+                    .preview(cmd -> "# " + cmd + "\n\n**Usage:**\n  `" + cmd + "`\n\n*Press Enter to run, Tab to mark.*")
+                    .previewMarkdown(true)
+                    .previewWidth(45)
+                    .previewPosition(PreviewPosition.RIGHT)
+                    .onSelectMany(this::onChoose)
+                    .onCancel(this::quit));
 
     private void onChoose(List<String> commands) {
         roundCount++;

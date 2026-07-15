@@ -1,7 +1,7 @@
 # garnish — Vision
 
 ## Purpose
-Tamboui component library — home to garnish, an inline fzf-style fuzzy picker for terminal UIs
+Personal Tamboui component library. FuzzyPicker is the first component; others will follow.
 
 ## Target User
 Developers building TUI applications with Tamboui who want inline fzf-style fuzzy selection. Primary use: command selectors, branch pickers, log filtering in CLI tools, interactive REPL/shell features.
@@ -10,7 +10,7 @@ Developers building TUI applications with Tamboui who want inline fzf-style fuzz
 1. **Fidelity to fzf:** Clean-room port of fzf v2 algorithm; exact-order parity, predictable results users know from their shell.
 2. **Composable, not modal:** Embeds as a normal Tamboui element in layouts; no alternate screen required.
 3. **Unicode-aware by default:** All matching and highlighting operate on code points, not UTF-16 chars.
-4. **Minimal surface area:** One entry point, flat configuration API, complexity hidden behind simple interface.
+4. **Separation of configuration from runtime:** `PickerConfig<T>` carries all presentation and behaviour settings; `FuzzyPicker<T>` owns only runtime state (query, filter cache, selection). Configuration can be built independently and reused or shared.
 5. **GraalVM native-first:** No subprocess, no C interop — compiles to native image trivially.
 
 ## Non-Goals

@@ -1,11 +1,11 @@
 {
   "commits": {
-    "consistency": 5,
-    "security": 5,
-    "architecture": 5,
-    "vision": 5,
-    "dx": 5,
-    "debt": 5
+    "consistency": 8,
+    "security": 8,
+    "architecture": 8,
+    "vision": 8,
+    "dx": 8,
+    "debt": 8
   },
   "last_audit": {
     "consistency": "2026-06-29",

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Garnish is a single-component library exporting `FuzzyPicker<T>`, a Tamboui element that displays a query input above a scrollable result list. On each keystroke, the query is matched against source items using a pluggable `FuzzyMatcher` (fzf v2 by default). Matched characters are highlighted; results are ranked, cached, and rendered row-by-row. Multi-select tracks a toggled set. The picker is composable into any Tamboui layout, or can run inline via blocking helpers (`run()`, `runMulti()`, `runResult()`).
+Garnish is currently a one-component library; it is designed to hold more. The first component is `FuzzyPicker<T>`, a Tamboui element that displays a query input above a scrollable result list. On each keystroke, the query is matched against source items using a pluggable `FuzzyMatcher` (fzf v2 by default). Matched characters are highlighted; results are ranked, cached, and rendered row-by-row. Multi-select tracks a toggled set. The picker is composable into any Tamboui layout, or can run inline via blocking helpers (`run()`, `runMulti()`, `runResult()`).
 
 ## Layers
 
@@ -19,8 +19,9 @@ Garnish is a single-component library exporting `FuzzyPicker<T>`, a Tamboui elem
    - `GrammarMatcher`: Wraps any `FuzzyMatcher`; handles grammar operators.
 
 3. **picker/** — UI component and public API
-   - `FuzzyPicker<T>`: The Tamboui element; 27 configuration methods, event routing, rendering.
-   - `Garnish`: Static factory (`fuzzyPicker(items, toText)`).
+   - `PickerConfig<T>`: Configuration carrier — all ~25 presentation and behaviour settings (prompt, height, callbacks, preview, borders, styles, matcher, etc.). Fluent builder. Created via `PickerConfig.defaults()`.
+   - `FuzzyPicker<T>`: The Tamboui element; owns runtime state (query, filter cache, toggled set) and rendering. Constructed with an immutable-by-convention `PickerConfig<T>` it reads from; it exposes no config setters, only runtime queries (`selection()`, `query()`, `matchCount()`, `toggledItems()`).
+   - `Garnish`: Static factory (`fuzzyPicker(items, toText)`, `fuzzyPicker(items, toText, config)`).
    - `PickerResult<T>`: Outcome record (items, query, cancelled).
    - `PreviewPosition`: Enum for preview pane placement (RIGHT/BOTTOM/NONE).
 
@@ -44,7 +45,7 @@ fuzzy/ — no internal dependencies beyond JDK
 
 ## Data Flow
 
-1. **Setup**: User creates `FuzzyPicker<T>` with items + toText fn. Configuration applied via fluent API. Every setter invalidates `lastQuery` cache.
+1. **Setup**: User creates `PickerConfig<T>` (via `PickerConfig.defaults()`) and configures it, or passes `PickerConfig.defaults()` implicitly. `Garnish.fuzzyPicker(items, toText, config)` wraps them in a `FuzzyPicker`. The picker reads all configuration from the config at construction (applying list-level settings such as `highlightColor`, `pointer`, and `scrollbar` to its `ListElement`, and seeding the query text) and again per render; it holds no config setters of its own.
 
 2. **Render tick** (Tamboui calls `render()` on each frame):
    - `refilterIfNeeded()`: compare current query vs `lastQuery`. If changed, call `computeFiltered()`.

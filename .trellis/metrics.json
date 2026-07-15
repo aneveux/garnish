@@ -83,5 +83,17 @@
       "tester_specialist": null,
       "completed": "2026-06-29"
     }
+  ,
+    {
+      "plan_id": "005",
+      "title": "garnish v0.1.0 — first release prep (rename + identity + ship)",
+      "path": "complex",
+      "agents_spawned": 1,
+      "review_verdict": "pass",
+      "fix_cycles": 0,
+      "tdd_used": false,
+      "tester_specialist": null,
+      "completed": "2026-06-29"
+    }
   ]
 }
