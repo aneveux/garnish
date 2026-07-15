@@ -22,7 +22,11 @@ public record MatchResult(int score, int[] positions) {
     private static final int[] NO_POSITIONS = new int[0];
 
     public MatchResult {
-        positions = positions == null ? NO_POSITIONS : positions;
+        if (positions == null || positions.length == 0) {
+            positions = NO_POSITIONS;
+        } else {
+            positions = positions.clone();
+        }
     }
 
     /**

@@ -1,0 +1,27 @@
+name: native
+
+# Native image builds are slow, so they run on demand and before releases
+# rather than on every PR.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  schedule:
+    - cron: '0 4 * * 1'  # weekly, Monday 04:00 UTC
+
+jobs:
+  native-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up GraalVM for JDK 25
+        uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm
+          java-version: '25'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: maven
+      - name: Build native image
+        run: mvn -B -Pnative -pl garnish-demo -am package -DskipTests
+      - name: Smoke-test the binary
+        run: test -x garnish-demo/target/garnish-demo

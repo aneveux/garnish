@@ -21,3 +21,16 @@ FooBarBaz.java
 affable-helper
 .github/workflows/build.yml
 node_modules/react/index.js
+src/main/java/com/example/MyService.java
+getUserByEmailV2
+MyClass123
+aaardvark
+Mississippi
+src/main/resources/application.yml
+dev/uilab/garnish/theme/PickerTheme.java
+FuzzyPickerEdgeCaseTest.java
+GrammarMatcherLocaleTest.java
+ScoringTest.java
+CaseModeTest.java
+src/test/java/dev/uilab/garnish/fuzzy/grammar/GrammarMatcherTest.java
+src/test/java/dev/uilab/garnish/fuzzy/grammar/QueryParserTest.java

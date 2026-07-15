@@ -20,15 +20,18 @@ import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
 import dev.tamboui.text.Text;
 import dev.tamboui.toolkit.app.InlineToolkitRunner;
+import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.element.RenderContext;
 import dev.tamboui.toolkit.element.Size;
 import dev.tamboui.toolkit.element.StyledElement;
 import dev.tamboui.toolkit.elements.ListElement;
+import dev.tamboui.toolkit.elements.Panel;
 import dev.tamboui.toolkit.elements.TextInputElement;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.bindings.Actions;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.MouseEvent;
+import dev.tamboui.widgets.common.ScrollBarPolicy;
 import dev.tamboui.widgets.input.TextInputState;
 
 import dev.uilab.garnish.core.PickerResult;
@@ -36,9 +39,12 @@ import dev.uilab.garnish.fuzzy.CaseMode;
 import dev.uilab.garnish.fuzzy.FuzzyMatcher;
 import dev.uilab.garnish.fuzzy.FzfV2Matcher;
 import dev.uilab.garnish.fuzzy.MatchResult;
+import dev.uilab.garnish.fuzzy.grammar.GrammarMatcher;
+import dev.uilab.garnish.theme.PickerTheme;
 
 import static dev.tamboui.toolkit.Toolkit.column;
 import static dev.tamboui.toolkit.Toolkit.handleTextInputKey;
+import static dev.tamboui.toolkit.Toolkit.panel;
 import static dev.tamboui.toolkit.Toolkit.richText;
 import static dev.tamboui.toolkit.Toolkit.row;
 import static dev.tamboui.toolkit.Toolkit.text;
@@ -82,6 +88,10 @@ import static dev.tamboui.toolkit.Toolkit.text;
 public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
 
     private static final Style DEFAULT_MATCH_STYLE = Style.EMPTY.fg(Color.YELLOW).bold();
+    private static final Style DEFAULT_PROMPT_STYLE = Style.EMPTY;
+    private static final Style DEFAULT_PLACEHOLDER_STYLE = Style.EMPTY.dim();
+    private static final Style DEFAULT_HEADER_STYLE = Style.EMPTY.bold();
+    private static final Style DEFAULT_COUNTER_STYLE = Style.EMPTY.dim();
 
     private final List<T> source;
     private final Function<T, String> toText;
@@ -89,13 +99,31 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
     private final ListElement<FuzzyMatcher.Scored<T>> list = new ListElement<>();
 
     private FuzzyMatcher matcher;
+    private GrammarMatcher grammarMatcher; // lazily wraps matcher when grammar is enabled
     private CaseMode caseMode = CaseMode.SMART;
     private String prompt = "> ";
     private String placeholder = "";
     private int height = 10;
     private Style matchStyle; // null = "unset": fall back to CSS (FuzzyPicker-match) then default
+    private Style promptStyle;
+    private Style placeholderStyle;
+    private Style headerStyle;
+    private Style counterStyle;
     private boolean sort = true;
     private boolean multiSelect = false;
+    private boolean grammar = false;
+    private boolean reverse = false;
+    private boolean showCounter = false;
+    private String header = "";
+    private String noMatchText = "no matches";
+    private String selectedMarker = "◉ ";
+    private String unselectedMarker = "○ ";
+
+    private Function<T, String> preview;
+    private PreviewPosition previewPosition = PreviewPosition.RIGHT;
+    private Constraint previewSize = Constraint.percentage(50);
+    private String previewTitle = "";
+    private boolean previewBorder = true;
 
     private final LinkedHashSet<T> toggled = new LinkedHashSet<>();
 
@@ -107,11 +135,15 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
     private String lastQuery = null;
     private List<FuzzyMatcher.Scored<T>> filtered = List.of();
 
-    // Match style resolved through CSS each render; rows read it during list rendering.
+    // Styles resolved through CSS each render; read during child rendering.
     private Style effectiveMatchStyle = DEFAULT_MATCH_STYLE;
+    private Style effectivePromptStyle = DEFAULT_PROMPT_STYLE;
+    private Style effectivePlaceholderStyle = DEFAULT_PLACEHOLDER_STYLE;
+    private Style effectiveHeaderStyle = DEFAULT_HEADER_STYLE;
+    private Style effectiveCounterStyle = DEFAULT_COUNTER_STYLE;
 
     FuzzyPicker(List<T> items, Function<T, String> toText) {
-        this.source = List.copyOf(items);
+        this.source = java.util.Collections.unmodifiableList(new ArrayList<>(items));
         this.toText = toText;
         this.matcher = new FzfV2Matcher(caseMode);
         this.list
@@ -147,6 +179,95 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
         return this;
     }
 
+    /** Sets the pointer symbol shown before the highlighted row (default {@code "▶ "}). */
+    public FuzzyPicker<T> pointer(String pointer) {
+        this.list.highlightSymbol(pointer != null ? pointer : "");
+        return this;
+    }
+
+    /** Sets the multi-select markers for toggled and untoggled rows. */
+    public FuzzyPicker<T> markers(String selected, String unselected) {
+        this.selectedMarker = selected != null ? selected : "";
+        this.unselectedMarker = unselected != null ? unselected : "";
+        return this;
+    }
+
+    /** Sets a header line shown above the query (empty hides it). */
+    public FuzzyPicker<T> header(String header) {
+        this.header = header != null ? header : "";
+        return this;
+    }
+
+    /** Shows a {@code matched/total} counter beside the prompt. */
+    public FuzzyPicker<T> showCounter(boolean showCounter) {
+        this.showCounter = showCounter;
+        return this;
+    }
+
+    /** Sets the message shown in place of the list when nothing matches. */
+    public FuzzyPicker<T> noMatchText(String noMatchText) {
+        this.noMatchText = noMatchText != null ? noMatchText : "";
+        return this;
+    }
+
+    /** Renders the list above the query instead of below it. */
+    public FuzzyPicker<T> reverse(boolean reverse) {
+        this.reverse = reverse;
+        return this;
+    }
+
+    /** Sets the result-list scrollbar policy. */
+    public FuzzyPicker<T> scrollbar(ScrollBarPolicy policy) {
+        this.list.scrollbar(policy != null ? policy : ScrollBarPolicy.AS_NEEDED);
+        return this;
+    }
+
+    /** Sets the scrollbar thumb color. */
+    public FuzzyPicker<T> scrollbarThumbColor(Color color) {
+        this.list.scrollbarThumbColor(color);
+        return this;
+    }
+
+    /** Seeds the initial query text. */
+    public FuzzyPicker<T> query(String text) {
+        this.query.setText(text != null ? text : "");
+        this.lastQuery = null;
+        return this;
+    }
+
+    /**
+     * Shows a preview of the highlighted item, rendered from the given text provider.
+     * Passing {@code null} disables the preview.
+     */
+    public FuzzyPicker<T> preview(Function<T, String> preview) {
+        this.preview = preview;
+        return this;
+    }
+
+    /** Sets where the preview pane sits (default {@link PreviewPosition#RIGHT}). */
+    public FuzzyPicker<T> previewPosition(PreviewPosition position) {
+        this.previewPosition = position != null ? position : PreviewPosition.RIGHT;
+        return this;
+    }
+
+    /** Sets the preview pane's split size (default 50%). */
+    public FuzzyPicker<T> previewSize(Constraint size) {
+        this.previewSize = size != null ? size : Constraint.percentage(50);
+        return this;
+    }
+
+    /** Sets the preview pane's border title. */
+    public FuzzyPicker<T> previewTitle(String title) {
+        this.previewTitle = title != null ? title : "";
+        return this;
+    }
+
+    /** Controls whether the preview pane is wrapped in a border (default true). */
+    public FuzzyPicker<T> previewBorder(boolean previewBorder) {
+        this.previewBorder = previewBorder;
+        return this;
+    }
+
     /**
      * Sets the style applied to matched characters within a row. Passing {@code null}
      * clears the programmatic style so CSS ({@code FuzzyPicker-match}) can apply.
@@ -156,10 +277,32 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
         return this;
     }
 
+    /**
+     * Applies a {@link PickerTheme}. Each non-null field is set as an explicit style and
+     * wins over CSS; null fields are left to CSS and the built-in defaults. Passing
+     * {@code null} resets every themed style to unset.
+     */
+    public FuzzyPicker<T> theme(PickerTheme theme) {
+        PickerTheme t = theme != null ? theme : PickerTheme.defaults();
+        this.promptStyle = t.prompt();
+        this.placeholderStyle = t.placeholder();
+        this.matchStyle = t.match();
+        this.headerStyle = t.header();
+        this.counterStyle = t.counter();
+        if (t.selectedRow() != null) {
+            this.list.highlightColor(t.selectedRow());
+        }
+        if (t.scrollbarThumb() != null) {
+            this.list.scrollbarThumbColor(t.scrollbarThumb());
+        }
+        return this;
+    }
+
     /** Sets how character case is compared (default {@link CaseMode#SMART}). */
     public FuzzyPicker<T> caseMode(CaseMode caseMode) {
         this.caseMode = caseMode != null ? caseMode : CaseMode.SMART;
         this.matcher = new FzfV2Matcher(this.caseMode);
+        this.grammarMatcher = null;
         this.lastQuery = null;
         return this;
     }
@@ -168,8 +311,20 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
     public FuzzyPicker<T> matcher(FuzzyMatcher matcher) {
         if (matcher != null) {
             this.matcher = matcher;
+            this.grammarMatcher = null;
             this.lastQuery = null;
         }
+        return this;
+    }
+
+    /**
+     * Enables fzf's query grammar: space-separated terms are ANDed, {@code |} ORs them,
+     * {@code 'exact}, {@code ^prefix}, {@code suffix$}, and {@code !negate} select the
+     * match mode. When disabled (default) the whole query is one fuzzy term.
+     */
+    public FuzzyPicker<T> grammar(boolean grammar) {
+        this.grammar = grammar;
+        this.lastQuery = null;
         return this;
     }
 
@@ -223,7 +378,7 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
         if (filtered.isEmpty()) {
             return Optional.empty();
         }
-        int index = Math.min(list.selected(), filtered.size() - 1);
+        int index = Math.max(0, Math.min(list.selected(), filtered.size() - 1));
         return Optional.of(filtered.get(index).item());
     }
 
@@ -256,20 +411,38 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
     }
 
     private List<FuzzyMatcher.Scored<T>> computeFiltered(String q) {
+        FuzzyMatcher active = effectiveMatcher();
         if (sort) {
-            return matcher.rank(q, source, toText);
+            List<T> nonNull = source.stream().filter(item -> toText.apply(item) != null).toList();
+            return active.rank(q, nonNull, toText);
         }
         List<FuzzyMatcher.Scored<T>> result = new ArrayList<>();
         for (T item : source) {
-            matcher.match(q, toText.apply(item))
+            String text = toText.apply(item);
+            if (text == null) {
+                continue;
+            }
+            active.match(q, text)
                     .ifPresent(m -> result.add(new FuzzyMatcher.Scored<>(item, m)));
         }
         return result;
     }
 
+    private FuzzyMatcher effectiveMatcher() {
+        if (!grammar) {
+            return matcher;
+        }
+        if (grammarMatcher == null) {
+            grammarMatcher = new GrammarMatcher(matcher, caseMode);
+        }
+        return grammarMatcher;
+    }
+
     private StyledElement<?> renderRow(FuzzyMatcher.Scored<T> scored) {
         String label = toText.apply(scored.item());
-        String marker = multiSelect ? (toggled.contains(scored.item()) ? "◉ " : "○ ") : "";
+        String marker = multiSelect
+                ? (toggled.contains(scored.item()) ? selectedMarker : unselectedMarker)
+                : "";
         return richText(highlight(marker, label, scored.result()));
     }
 
@@ -317,20 +490,77 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
 
     @Override
     protected void renderContent(Frame frame, Rect area, RenderContext context) {
-        // Resolve match style through CSS (FuzzyPicker-match) before rendering rows.
+        // Resolve styles through CSS child selectors (FuzzyPicker-*) before rendering.
         effectiveMatchStyle = resolveEffectiveStyle(context, "match", matchStyle, DEFAULT_MATCH_STYLE);
+        effectivePromptStyle = resolveEffectiveStyle(context, "prompt", promptStyle, DEFAULT_PROMPT_STYLE);
+        effectivePlaceholderStyle =
+                resolveEffectiveStyle(context, "placeholder", placeholderStyle, DEFAULT_PLACEHOLDER_STYLE);
+        effectiveHeaderStyle = resolveEffectiveStyle(context, "header", headerStyle, DEFAULT_HEADER_STYLE);
+        effectiveCounterStyle = resolveEffectiveStyle(context, "counter", counterStyle, DEFAULT_COUNTER_STYLE);
         refilterIfNeeded();
 
+        StyledElement<?> body = previewEnabled() ? withPreview(buildMainColumn()) : buildMainColumn();
+        context.renderChild(body, frame, area);
+    }
+
+    private StyledElement<?> buildMainColumn() {
         TextInputElement input = new TextInputElement(query)
                 .placeholder(placeholder)
+                .placeholderStyle(effectivePlaceholderStyle)
                 .focusable(false)
                 .cursorRequiresFocus(false);
 
-        var ui = column(
-                row(text(prompt), input).constraint(Constraint.length(1)),
-                list
-        );
-        context.renderChild(ui, frame, area);
+        StyledElement<?> queryRow = showCounter
+                ? row(text(prompt).style(effectivePromptStyle), input,
+                        text(counterText()).style(effectiveCounterStyle)).constraint(Constraint.length(1))
+                : row(text(prompt).style(effectivePromptStyle), input).constraint(Constraint.length(1));
+
+        StyledElement<?> results = resultsArea();
+
+        List<Element> rows = new ArrayList<>();
+        if (!header.isEmpty()) {
+            rows.add(text(header).style(effectiveHeaderStyle).constraint(Constraint.length(1)));
+        }
+        if (reverse) {
+            rows.add(results);
+            rows.add(queryRow);
+        } else {
+            rows.add(queryRow);
+            rows.add(results);
+        }
+        return column(rows.toArray(new Element[0]));
+    }
+
+    private StyledElement<?> resultsArea() {
+        if (filtered.isEmpty() && !query.text().isEmpty() && !noMatchText.isEmpty()) {
+            return text(noMatchText);
+        }
+        return list;
+    }
+
+    private String counterText() {
+        return "  " + filtered.size() + "/" + source.size();
+    }
+
+    private boolean previewEnabled() {
+        return preview != null && previewPosition != PreviewPosition.NONE;
+    }
+
+    private StyledElement<?> withPreview(StyledElement<?> main) {
+        StyledElement<?> pane = previewPane();
+        return previewPosition == PreviewPosition.BOTTOM
+                ? column(main.constraint(Constraint.fill()), pane.constraint(previewSize))
+                : row(main.constraint(Constraint.fill()), pane.constraint(previewSize));
+    }
+
+    private StyledElement<?> previewPane() {
+        String content = selection().map(preview).orElse("");
+        StyledElement<?> body = richText(content);
+        if (!previewBorder) {
+            return body;
+        }
+        Panel panel = previewTitle.isEmpty() ? panel(body) : panel(previewTitle, body);
+        return panel.rounded();
     }
 
     // ── event handling ────────────────────────────────────────────────────

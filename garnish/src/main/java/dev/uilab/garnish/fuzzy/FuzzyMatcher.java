@@ -22,6 +22,9 @@ import java.util.function.Function;
  */
 public interface FuzzyMatcher {
 
+    /** Base score awarded per matched character. */
+    int SCORE_PER_CHAR = 16;
+
     /**
      * Matches a query against a single candidate.
      *
@@ -50,7 +53,7 @@ public interface FuzzyMatcher {
         List<Ranked<T>> ranked = new ArrayList<>(items.size());
         for (T item : items) {
             String text = toText.apply(item);
-            match(query, text).ifPresent(result -> ranked.add(new Ranked<>(item, result, text.length())));
+            match(query, text).ifPresent(result -> ranked.add(new Ranked<>(item, result, (int) text.codePoints().count())));
         }
         Comparator<Ranked<T>> order =
                 Comparator.comparingInt((Ranked<T> r) -> r.result().score()).reversed();

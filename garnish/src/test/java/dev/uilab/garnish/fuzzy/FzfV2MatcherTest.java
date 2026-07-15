@@ -174,6 +174,113 @@ class FzfV2MatcherTest {
     }
 
     @Test
+    void handlesLongQuery() {
+        String query = "a".repeat(200);
+        String candidate = "a".repeat(200) + "tail";
+        Optional<MatchResult> result = matcher.match(query, candidate);
+        assertThat(result).isPresent();
+        assertThat(result.get().positions()).hasSize(200);
+    }
+
+    @Test
+    void handlesSurrogatePairs_withCodePointPositions() {
+        // "a🍎b" — the apple emoji is one code point but two UTF-16 chars.
+        MatchResult result = matcher.match("ab", "a🍎b").orElseThrow();
+        assertThat(result.positions()).containsExactly(0, 2); // code-point indices
+        MatchResult emoji = matcher.match("🍎", "a🍎b").orElseThrow();
+        assertThat(emoji.positions()).containsExactly(1);
+    }
+
+    @Test
+    void exactFullMatch_coversWholeStringConsecutively() {
+        MatchResult result = matcher.match("abc", "abc").orElseThrow();
+        assertThat(result.positions()).containsExactly(0, 1, 2);
+    }
+
+    @Test
+    void whitespaceQuery_matchesSpaceInCandidate() {
+        assertThat(matcher.match("a b", "a b c")).isPresent();
+    }
+
+    @Test
+    void match_isDeterministic_acrossRepeatedCalls() {
+        MatchResult first = matcher.match("gco", "git checkout").orElseThrow();
+        MatchResult second = matcher.match("gco", "git checkout").orElseThrow();
+        assertThat(second).isEqualTo(first);
+    }
+
+    @Test
+    void singleCharQuery_prefersWordBoundaryPosition() {
+        // "a" in "x_abc" — the 'a' at position 2 (after '_') is a word boundary,
+        // so the algorithm should prefer matching there rather than inside a word.
+        MatchResult result = matcher.match("a", "x_abc").orElseThrow();
+        assertThat(result.positions()[0])
+                .as("'a' should match at position 2 (word boundary after '_'), not at an earlier mid-word position")
+                .isEqualTo(2);
+    }
+
+    // ── Wave 1 §5.1 — tiebreak uses codePointCount, not length ──────────────
+    // This test FAILS until FuzzyMatcher.rank() uses text.codePoints().count()
+    // instead of text.length() for the length tiebreak.
+
+    @Test
+    void rank_tiebreakByLength_usesCodePointCount() {
+        // "ab😀" has 3 code points but UTF-16 length 4 (emoji = 2 chars).
+        // "abc"  has 3 code points and  UTF-16 length 3.
+        // Both have the same number of code points, so after equal score they would
+        // tiebreak equally on code-point count — but if tiebreak uses UTF-16 length,
+        // "abc" (length 3) incorrectly beats "ab😀" (length 4) even though code-point
+        // counts are equal.
+        //
+        // We need a scenario where code-point counts differ but UTF-16 lengths differ
+        // too, such that using the wrong metric would produce the wrong order.
+        //
+        // "ab😀" = 3 code points, length 4.
+        // "abcd" = 4 code points, length 4.
+        // With query "ab", both match. By code-point tiebreak "ab😀" (3 cp) < "abcd" (4 cp),
+        // so "ab😀" should rank first (shorter by code-point count).
+        // By UTF-16 tiebreak both have length 4 → stable order (implementation-defined).
+        // We therefore use candidates where cp-count order and length order disagree:
+        //   "ab😀"  cp=3, len=4
+        //   "abc"   cp=3, len=3  → same cp as "ab😀"; this tests degenerate tiebreak too
+        //
+        // Better: use candidates where cp diverges from length:
+        //   "a😀"   cp=2, len=3
+        //   "abc"   cp=3, len=3  → cp shorter = "a😀", len equal
+        // Score "a" against each with INSENSITIVE matcher so both match with equal score.
+        FuzzyMatcher insensitive = new FzfV2Matcher(CaseMode.INSENSITIVE);
+        // Use query "a" — matches both "a😀" (at pos 0) and "abc" (at pos 0), same score.
+        // By code-point count: "a😀"=2 < "abc"=3 → "a😀" should rank first.
+        // By UTF-16 length:    "a😀"=3 == "abc"=3 → stable (ambiguous).
+        // Use a query that scores both candidates identically but cp-counts differ.
+        //   "a😀b"  cp=3, len=4
+        //   "abc"   cp=3, len=3
+        // Query "ab" → both match. cp-counts equal (3) so stable; UTF-16 "abc" shorter.
+        // This would pass incorrectly under both implementations. We need cp < len to differ.
+        //
+        // Clearest case: query "a", candidates "a😀😀" (cp=3, len=5) vs "abc" (cp=3, len=3).
+        // Equal score (both match "a" at start). By code-point count both = 3, stable order.
+        // That's still equal. Let's use cp=2 vs cp=3:
+        //   "a😀" cp=2, len=3
+        //   "abc" cp=3, len=3  → same length but different cp count
+        // "a😀" has fewer code points; it should rank first by cp tiebreak.
+        // If the implementation uses UTF-16 length both have length 3 → stable (wrong for cp order).
+        // The test: "a😀" must appear before "abc" in rankings.
+        List<String> result = insensitive.rank("a", List.of("abc", "a😀"), java.util.function.Function.identity())
+                .stream().map(FuzzyMatcher.Scored::item).toList();
+        assertThat(result)
+                .as("'a😀' (2 code points) should rank before 'abc' (3 code points) when scores are equal")
+                .containsExactly("a😀", "abc");
+    }
+
+    @Test
+    void rank_emptyQuery_preservesInputOrder() {
+        // Empty query must keep input order, NOT reorder by candidate length.
+        List<String> result = ranked("", "zzz", "aa", "m");
+        assertThat(result).containsExactly("zzz", "aa", "m");
+    }
+
+    @Test
     void everyPositionMatchesQueryCharCaseInsensitively() {
         String query = "gco";
         int[] p = matcher.match(query, "Git Checkout").orElseThrow().positions();

@@ -1,0 +1,25 @@
+{
+  "comment": "garnish ships the binding-resource metadata that Tamboui's key bindings need under native image. These resources belong to dev.tamboui.tui and would ideally ship in the Tamboui jars; garnish carries them as a stopgap so downstream consumers building a native image get key bindings working without extra config. Remove once Tamboui ships its own reachability metadata.",
+  "resources": [
+    {
+      "condition": { "typeReached": "dev.tamboui.tui.bindings.BindingSets" },
+      "glob": "dev/tamboui/tui/bindings/standard.properties"
+    },
+    {
+      "condition": { "typeReached": "dev.tamboui.tui.bindings.BindingSets" },
+      "glob": "dev/tamboui/tui/bindings/vim.properties"
+    },
+    {
+      "condition": { "typeReached": "dev.tamboui.tui.bindings.BindingSets" },
+      "glob": "dev/tamboui/tui/bindings/emacs.properties"
+    },
+    {
+      "condition": { "typeReached": "dev.tamboui.tui.bindings.BindingSets" },
+      "glob": "dev/tamboui/tui/bindings/intellij.properties"
+    },
+    {
+      "condition": { "typeReached": "dev.tamboui.tui.bindings.BindingSets" },
+      "glob": "dev/tamboui/tui/bindings/vscode.properties"
+    }
+  ]
+}

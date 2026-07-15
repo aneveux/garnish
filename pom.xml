@@ -11,6 +11,36 @@
 
   <name>garnish-parent</name>
   <description>Tamboui component library — reactor root</description>
+  <url>https://github.com/aneveux/uilab</url>
+
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>aneveux</id>
+      <name>Antoine Neveux</name>
+      <email>antoine@neveux.me</email>
+      <url>https://github.com/aneveux</url>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/aneveux/uilab.git</connection>
+    <developerConnection>scm:git:git@github.com:aneveux/uilab.git</developerConnection>
+    <url>https://github.com/aneveux/uilab/tree/main</url>
+    <tag>HEAD</tag>
+  </scm>
+
+  <issueManagement>
+    <system>GitHub Issues</system>
+    <url>https://github.com/aneveux/uilab/issues</url>
+  </issueManagement>
 
   <modules>
     <module>garnish</module>
@@ -31,6 +61,11 @@
     <jansi.version>2.4.1</jansi.version>
     <jna.version>5.14.0</jna.version>
     <native-maven-plugin.version>0.10.6</native-maven-plugin.version>
+    <jacoco.version>0.8.15</jacoco.version>
+    <maven-source-plugin.version>3.3.1</maven-source-plugin.version>
+    <maven-javadoc-plugin.version>3.11.2</maven-javadoc-plugin.version>
+    <maven-gpg-plugin.version>3.2.7</maven-gpg-plugin.version>
+    <central-publishing-plugin.version>0.7.0</central-publishing-plugin.version>
   </properties>
 
   <dependencyManagement>
@@ -43,11 +78,6 @@
         <scope>import</scope>
       </dependency>
 
-      <dependency>
-        <groupId>org.jline</groupId>
-        <artifactId>jline</artifactId>
-        <version>${jline.version}</version>
-      </dependency>
       <dependency>
         <groupId>org.fusesource.jansi</groupId>
         <artifactId>jansi</artifactId>
@@ -86,7 +116,6 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
           <release>${maven.compiler.release}</release>
-          <parameters>true</parameters>
         </configuration>
       </plugin>
     </plugins>
@@ -118,6 +147,31 @@
           <artifactId>native-maven-plugin</artifactId>
           <version>${native-maven-plugin.version}</version>
         </plugin>
+        <plugin>
+          <groupId>org.jacoco</groupId>
+          <artifactId>jacoco-maven-plugin</artifactId>
+          <version>${jacoco.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-source-plugin</artifactId>
+          <version>${maven-source-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-javadoc-plugin</artifactId>
+          <version>${maven-javadoc-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-gpg-plugin</artifactId>
+          <version>${maven-gpg-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.sonatype.central</groupId>
+          <artifactId>central-publishing-maven-plugin</artifactId>
+          <version>${central-publishing-plugin.version}</version>
+        </plugin>
       </plugins>
     </pluginManagement>
   </build>
@@ -131,4 +185,64 @@
       </snapshots>
     </repository>
   </repositories>
+
+  <profiles>
+    <!--
+      Maven Central publishing. Activate with `-Prelease`. Blocked until the Tamboui
+      dependency reaches a non-SNAPSHOT release (Central rejects SNAPSHOT-resolving
+      artifacts); kept ready so the first GA publish is a one-flag change.
+    -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals>
+                  <goal>jar-no-fork</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-javadoc</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

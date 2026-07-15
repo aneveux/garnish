@@ -46,7 +46,8 @@ final class Scoring {
     static final int CHAR_UPPER = 4;
     static final int CHAR_DIGIT = 5;
 
-    private static final String WHITE_CHARS = " \t\n\f\r ";
+    // Only ASCII chars here; charClass() reaches indexOf() only when c < 128.
+    private static final String WHITE_CHARS = " \t\n\f\r";
     private static final String DELIMITER_CHARS = "/,:;|";
 
     static int charClass(int c) {
@@ -92,16 +93,13 @@ final class Scoring {
      */
     static int bonusFor(int prevClass, int currClass) {
         if (currClass > CHAR_NON_WORD) {
-            switch (prevClass) {
-                case CHAR_WHITE:
-                    return BONUS_BOUNDARY_WHITE;
-                case CHAR_DELIMITER:
-                    return BONUS_BOUNDARY_DELIMITER;
-                case CHAR_NON_WORD:
-                    return BONUS_BOUNDARY;
-                default:
-                    break;
-            }
+            int boundary = switch (prevClass) {
+                case CHAR_WHITE -> BONUS_BOUNDARY_WHITE;
+                case CHAR_DELIMITER -> BONUS_BOUNDARY_DELIMITER;
+                case CHAR_NON_WORD -> BONUS_BOUNDARY;
+                default -> 0;
+            };
+            if (boundary > 0) return boundary;
         }
         if ((prevClass == CHAR_LOWER && currClass == CHAR_UPPER)
                 || (prevClass != CHAR_DIGIT && currClass == CHAR_DIGIT)) {

@@ -8,6 +8,7 @@
     <groupId>dev.uilab</groupId>
     <artifactId>garnish-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../pom.xml</relativePath>
   </parent>
 
   <artifactId>garnish-demo</artifactId>
@@ -16,6 +17,8 @@
 
   <properties>
     <demo.mainClass>dev.uilab.garnish.demo.InlineDemo</demo.mainClass>
+    <!-- The demo is an app, not a published artifact. -->
+    <maven.deploy.skip>true</maven.deploy.skip>
   </properties>
 
   <dependencies>
@@ -27,15 +30,18 @@
     <dependency>
       <groupId>dev.tamboui</groupId>
       <artifactId>tamboui-jline3-backend</artifactId>
+      <scope>runtime</scope>
     </dependency>
     <!-- JLine optional native providers -->
     <dependency>
       <groupId>org.fusesource.jansi</groupId>
       <artifactId>jansi</artifactId>
+      <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>net.java.dev.jna</groupId>
       <artifactId>jna</artifactId>
+      <scope>runtime</scope>
     </dependency>
   </dependencies>
 
@@ -103,8 +109,8 @@
                 <buildArg>--enable-monitoring=jfr</buildArg>
                 <!-- Required for Panama/FFM terminal backend (not used here but safe to include) -->
                 <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
-                <!-- Reduce image size: remove unused locales/timezones -->
-                <buildArg>-H:+UnlockExperimentalVMOptions</buildArg>
+                <!-- Reduce image size: ship only the en locale -->
+                <buildArg>-H:IncludeLocales=en</buildArg>
               </buildArgs>
             </configuration>
           </plugin>

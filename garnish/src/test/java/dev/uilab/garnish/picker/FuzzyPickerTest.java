@@ -75,6 +75,20 @@ class FuzzyPickerTest {
         return items;
     }
 
+    private String renderToText(FuzzyPicker<String> picker, int width, int height) {
+        Buffer buffer = Buffer.empty(Rect.of(width, height));
+        Frame frame = Frame.forTesting(buffer);
+        picker.render(frame, frame.area(), RenderContext.empty());
+        StringBuilder sb = new StringBuilder();
+        for (int y = 0; y < buffer.area().height(); y++) {
+            for (int x = 0; x < buffer.area().width(); x++) {
+                sb.append(buffer.get(x, y).symbol());
+            }
+            sb.append('\n');
+        }
+        return sb.toString();
+    }
+
     // ── filtering ─────────────────────────────────────────────────────────
 
     @Test
@@ -332,5 +346,158 @@ class FuzzyPickerTest {
         }
         assertThat(foundFilledMarker).as("toggled item shows filled marker").isTrue();
         assertThat(foundEmptyMarker).as("untoggled items show empty marker").isTrue();
+    }
+
+    @Test
+    void markers_areCustomizable() {
+        FuzzyPicker<String> picker = picker(FRUITS).multiSelect(true).markers("[x] ", "[ ] ");
+        press(picker, KeyCode.TAB);
+        assertThat(renderToText(picker, 40, 12)).contains("[x]").contains("[ ]");
+    }
+
+    // ── custom matcher ────────────────────────────────────────────────────
+
+    @Test
+    void matcher_swapsRankingBackend() {
+        // A matcher that only matches candidates containing "rr", ignoring the query.
+        FuzzyPicker<String> picker = picker(FRUITS).matcher((query, candidate) ->
+                candidate.contains("rr")
+                        ? java.util.Optional.of(dev.uilab.garnish.fuzzy.MatchResult.of(1))
+                        : java.util.Optional.empty());
+        type(picker, "x"); // query is ignored by the custom matcher
+        assertThat(matchingItems(picker)).containsExactlyInAnyOrder("blueberry", "cherry");
+    }
+
+    @Test
+    void matcher_null_isIgnored() {
+        FuzzyPicker<String> picker = picker(FRUITS).matcher(null);
+        type(picker, "ap");
+        assertThat(picker.matchCount()).isEqualTo(3); // default matcher still active
+    }
+
+    // ── grammar ─────────────────────────────────────────────────────────────
+
+    @Test
+    void grammar_appliesPrefixOperator() {
+        FuzzyPicker<String> picker = picker(FRUITS).grammar(true);
+        type(picker, "^ap");
+        assertThat(matchingItems(picker)).containsExactlyInAnyOrder("apple", "apricot");
+    }
+
+    @Test
+    void grammar_appliesNegateOperator() {
+        FuzzyPicker<String> picker = picker(FRUITS).grammar(true);
+        type(picker, "!a"); // exclude anything containing 'a'
+        assertThat(matchingItems(picker)).containsExactlyInAnyOrder("cherry", "blueberry");
+    }
+
+    @Test
+    void grammar_true_enablesFzfQuerySyntax() {
+        FuzzyPicker<String> picker = picker(FRUITS).grammar(true);
+        type(picker, "^apple");
+        assertThat(matchingItems(picker)).containsExactly("apple");
+        assertThat(matchingItems(picker)).doesNotContain("apricot");
+    }
+
+    // ── pointer ───────────────────────────────────────────────────────────────
+
+    @Test
+    void pointer_customSymbol_appearsBeforeSelection() {
+        FuzzyPicker<String> picker = picker(FRUITS).pointer("-> ");
+        assertThat(renderToText(picker, 40, 12)).contains("->");
+    }
+
+    // ── counter / header / no-match ──────────────────────────────────────────
+
+    @Test
+    void showCounter_rendersMatchedOverTotal() {
+        FuzzyPicker<String> picker = picker(FRUITS).showCounter(true);
+        type(picker, "ap");
+        assertThat(renderToText(picker, 40, 12)).contains("3/6");
+    }
+
+    @Test
+    void header_isRendered() {
+        FuzzyPicker<String> picker = picker(FRUITS).header("Pick a fruit");
+        assertThat(renderToText(picker, 40, 12)).contains("Pick a fruit");
+    }
+
+    @Test
+    void noMatchText_shownWhenNothingMatches() {
+        FuzzyPicker<String> picker = picker(FRUITS).noMatchText("nothing here");
+        type(picker, "zzz");
+        assertThat(renderToText(picker, 40, 12)).contains("nothing here");
+    }
+
+    // ── preview ─────────────────────────────────────────────────────────────
+
+    @Test
+    void preview_rendersHighlightedItemContent() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .preview(fruit -> "PREVIEW:" + fruit);
+        type(picker, "cher");
+        assertThat(renderToText(picker, 80, 12)).contains("PREVIEW:cherry");
+    }
+
+    @Test
+    void preview_none_suppressesPane() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .preview(fruit -> "PREVIEW:" + fruit)
+                .previewPosition(PreviewPosition.NONE);
+        assertThat(renderToText(picker, 80, 12)).doesNotContain("PREVIEW");
+    }
+
+    @Test
+    void previewBottom_rendersPreviewBelowList() {
+        FuzzyPicker<String> picker = picker(FRUITS)
+                .preview(item -> "PREVIEW:" + item)
+                .previewPosition(PreviewPosition.BOTTOM);
+        type(picker, "cher");
+        assertThat(renderToText(picker, 80, 20)).contains("PREVIEW:cherry");
+    }
+
+    // ── theme ─────────────────────────────────────────────────────────────
+
+    @Test
+    void theme_appliesMatchStyle() {
+        FuzzyPicker<String> picker = Garnish.fuzzyPicker(List.of("apple", "grape"))
+                .theme(dev.uilab.garnish.theme.PickerTheme.defaults()
+                        .withMatch(Style.EMPTY.fg(Color.RED).bold()));
+        type(picker, "p");
+
+        Buffer buffer = Buffer.empty(Rect.of(40, 12));
+        Frame frame = Frame.forTesting(buffer);
+        picker.render(frame, frame.area(), RenderContext.empty());
+
+        boolean foundRed = false;
+        boolean foundUnstyledLetter = false;
+        for (int y = 0; y < buffer.area().height(); y++) {
+            for (int x = 0; x < buffer.area().width(); x++) {
+                var cell = buffer.get(x, y);
+                if ("p".equals(cell.symbol()) && cell.style().fg().orElse(null) == Color.RED) {
+                    foundRed = true;
+                }
+                if ("a".equals(cell.symbol()) && cell.style().fg().orElse(null) == Color.RED) {
+                    foundUnstyledLetter = true; // 'a' is not a match for "p"
+                }
+            }
+        }
+        assertThat(foundRed).as("matched 'p' carries the theme match style").isTrue();
+        assertThat(foundUnstyledLetter).as("non-matched 'a' must not carry match style").isFalse();
+    }
+
+    // ── initial query / reverse ──────────────────────────────────────────────
+
+    @Test
+    void initialQuery_filtersImmediately() {
+        FuzzyPicker<String> picker = picker(FRUITS).query("ban");
+        assertThat(picker.matchCount()).isEqualTo(1);
+        assertThat(picker.selection()).contains("banana");
+    }
+
+    @Test
+    void reverse_rendersWithoutError() {
+        FuzzyPicker<String> picker = picker(FRUITS).reverse(true);
+        assertThat(renderToText(picker, 40, 12)).contains("apple");
     }
 }

@@ -1,3 +1,7 @@
+/*
+ * Copyright garnish contributors
+ * SPDX-License-Identifier: MIT
+ */
 package dev.uilab.garnish.demo;
 
 import java.util.List;
@@ -8,6 +12,7 @@ import dev.tamboui.toolkit.element.Element;
 
 import dev.uilab.garnish.picker.FuzzyPicker;
 import dev.uilab.garnish.picker.Garnish;
+import dev.uilab.garnish.theme.PickerTheme;
 
 import static dev.tamboui.toolkit.Toolkit.column;
 import static dev.tamboui.toolkit.Toolkit.markupText;
@@ -35,8 +40,12 @@ public class InlineDemo extends InlineApp {
             .placeholder("Fuzzy-find commands…  (↑↓ move, Tab mark, Enter run, Esc quit)")
             .height(12)
             .multiSelect(true)
-            .highlightColor(Color.CYAN)
-            .matchStyle(dev.tamboui.style.Style.EMPTY.fg(Color.YELLOW).bold())
+            .grammar(true)
+            .showCounter(true)
+            .header("Pick commands  ('exact ^prefix suffix$ !negate  |  space = AND)")
+            .theme(PickerTheme.dracula())
+            .preview(cmd -> "Command:\n  " + cmd + "\n\nPress Enter to run, Tab to mark.")
+            .previewPosition(dev.uilab.garnish.picker.PreviewPosition.RIGHT)
             .onSelectMany(this::onChoose)
             .onCancel(this::quit);
 

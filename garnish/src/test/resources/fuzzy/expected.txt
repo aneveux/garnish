@@ -4,6 +4,7 @@ git config --global
 GitConfigProvider.java
 git checkout
 src/main/java/dev/uilab/garnish/fuzzy/Scoring.java
+GrammarMatcherLocaleTest.java
 config/application.yaml
 
 # query: config
@@ -24,23 +25,28 @@ git config --global
 GitConfigProvider.java
 git rebase --interactive
 .github/workflows/build.yml
+dev/uilab/garnish/theme/PickerTheme.java
 docs/algorithm.md
 src/main/java/dev/uilab/garnish/fuzzy/MatchResult.java
 src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
 src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
 src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
+src/test/java/dev/uilab/garnish/fuzzy/grammar/QueryParserTest.java
 config/application.yaml
+src/test/java/dev/uilab/garnish/fuzzy/grammar/GrammarMatcherTest.java
 
 # query: fbb
 FooBarBaz.java
 
 # query: app
 config/application.yaml
+src/main/resources/application.yml
 my-app/src/index.ts
 scrapple-game-engine
 src/main/java/dev/uilab/garnish/picker/FuzzyPicker.java
 
 # query: java
+src/main/java/com/example/MyService.java
 src/main/java/dev/uilab/garnish/fuzzy/Scoring.java
 src/main/java/dev/uilab/garnish/picker/Garnish.java
 src/main/java/dev/uilab/garnish/fuzzy/MatchResult.java
@@ -48,6 +54,30 @@ src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
 src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
 src/main/java/dev/uilab/garnish/picker/FuzzyPicker.java
 src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
+src/test/java/dev/uilab/garnish/fuzzy/grammar/QueryParserTest.java
+src/test/java/dev/uilab/garnish/fuzzy/grammar/GrammarMatcherTest.java
 FooBarBaz.java
+ScoringTest.java
+CaseModeTest.java
 GitConfigProvider.java
+FuzzyPickerEdgeCaseTest.java
+GrammarMatcherLocaleTest.java
+dev/uilab/garnish/theme/PickerTheme.java
+
+# query: v2
+getUserByEmailV2
+src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
+src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
+
+# query: src/main
+src/main/resources/application.yml
+src/main/java/com/example/MyService.java
+src/main/java/dev/uilab/garnish/fuzzy/Scoring.java
+src/main/java/dev/uilab/garnish/picker/Garnish.java
+src/main/java/dev/uilab/garnish/fuzzy/MatchResult.java
+src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
+src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
+src/main/java/dev/uilab/garnish/picker/FuzzyPicker.java
+
+# query: Java
 

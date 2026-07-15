@@ -1,11 +1,21 @@
 # garnish
 
-A component library for [Tamboui](https://github.com/tamboui/tamboui). The first
-component is **FuzzyPicker**, an inline fzf-style fuzzy selector.
+A component library for [Tamboui](https://github.com/tamboui/tamboui), the Java TUI
+framework. garnish holds the terminal UI components I reuse across CLI projects — the
+gum-for-Java idea, built on Tamboui's toolkit.
 
-It runs in the normal terminal flow (no alternate screen), ranks candidates with a
-clean-room port of fzf's v2 algorithm, highlights matched characters, does single
-and multi-select, and compiles to a GraalVM native image.
+The first component is **FuzzyPicker**: an inline, fzf-style fuzzy selector with a
+faithful port of fzf's v2 ranking algorithm, match highlighting, preview panes, themes,
+single and multi-select, and GraalVM native-image support.
+
+> **Status:** pre-1.0. The API is still settling. Published on GitHub; not yet on Maven
+> Central (it depends on a Tamboui snapshot, which Central won't accept — see
+> [Releases](#releasing)).
+
+## Requirements
+
+- Java 25+
+- Tamboui 0.4.x (the library depends on `tamboui-toolkit` only)
 
 ## Install
 
@@ -30,6 +40,10 @@ Snapshots come from the Sonatype snapshot repository:
 </repository>
 ```
 
+> **Note**: garnish depends on `tamboui-toolkit`, which is currently published as a
+> snapshot. Both artifacts resolve from the Sonatype snapshot repository shown above.
+> A stable release will follow once tamboui reaches GA.
+
 ## Quick start
 
 The blocking one-liner runs the picker inline and returns the choice:
@@ -45,22 +59,78 @@ Multi-select returns every toggled item:
 List<String> picked = FuzzyPicker.promptMulti(branches, Branch::name);
 ```
 
+Need to tell "cancelled" apart from "selected nothing"? Use the typed result:
+
+```java
+PickerResult<Branch> result = FuzzyPicker.promptResult(branches, Branch::name);
+if (result.isCancelled()) return;
+result.first().ifPresent(this::checkout);
+```
+
 ## Embedding in a Tamboui app
 
-`FuzzyPicker` is a Tamboui element, so it composes into any layout and is driven by
-an `InlineToolkitRunner` (or `InlineApp`). The blocking helpers above are built on
-top of exactly this:
+`FuzzyPicker` is a Tamboui element, so it composes into any layout and is driven by an
+`InlineToolkitRunner` (or `InlineApp`). The blocking helpers above are built on exactly
+this:
 
 ```java
 var picker = Garnish.fuzzyPicker(commands)
     .prompt("❯ ")
     .placeholder("Fuzzy-find a command…")
     .height(12)
-    .highlightColor(Color.CYAN)
+    .theme(PickerTheme.dracula())
+    .preview(cmd -> describe(cmd))
     .onSelect(this::run)
     .onCancel(this::quit);
 
 runner.run(() -> column(text("Commands").bold(), picker));
+```
+
+## Features
+
+### fzf v2 ranking
+
+The matcher is a clean-room port of fzf's `FuzzyMatchV2`: a Smith-Waterman dynamic
+program with affine gaps, graded word-boundary bonuses (whitespace > delimiter > other),
+camelCase humps, and consecutive-run rebasing. It ranks a frozen corpus identically to
+`fzf --filter` 0.73.1. It exposes both the score and the matched character positions,
+which drive highlighting. See [docs/algorithm.md](docs/algorithm.md).
+
+### Query grammar
+
+See [Query grammar](#query-grammar) below for the full syntax reference.
+
+## Query grammar
+
+Pass `.grammar(true)` to enable fzf's query syntax. Terms are space-separated AND;
+`|` joins OR alternatives.
+
+| Syntax | Meaning |
+|---|---|
+| `foo` | fuzzy match |
+| `'exact` | substring match |
+| `^prefix` | anchored to start |
+| `suffix$` | anchored to end |
+| `!negate` | exclude matches |
+| `a \| b` | match a OR b |
+
+### Preview pane
+
+```java
+picker.preview(item -> renderPreview(item))   // Function<T, String>
+      .previewPosition(PreviewPosition.RIGHT)  // RIGHT, BOTTOM, or NONE
+      .previewSize(Constraint.percentage(50))
+      .previewTitle("Preview");
+```
+
+### Themes
+
+Built-in themes (`PickerTheme.dracula()`, `gruvbox()`, `monochrome()`, `defaults()`) bundle
+the styles; derive your own with `withMatch(...)` / `withSelectedRow(...)`. Theme fields left
+null fall through to CSS and then the built-in defaults.
+
+```java
+picker.theme(PickerTheme.gruvbox().withMatch(Style.EMPTY.fg(Color.PINK)));
 ```
 
 ## Keys
@@ -80,47 +150,83 @@ runner.run(() -> column(text("Commands").bold(), picker));
 |---|---|---|
 | `prompt(String)` | `"> "` | text before the query |
 | `placeholder(String)` | `""` | hint shown when the query is empty |
+| `header(String)` | `""` | header line above the query |
 | `height(int)` | `10` | initial inline height (grows as needed) |
+| `pointer(String)` | `"▶ "` | selected-row pointer symbol |
+| `markers(String, String)` | `"◉ "`, `"○ "` | multi-select toggle markers |
+| `showCounter(boolean)` | `false` | show a `matched/total` counter |
+| `noMatchText(String)` | `"no matches"` | message when nothing matches |
+| `reverse(boolean)` | `false` | render the list above the query |
+| `query(String)` | `""` | seed an initial query |
 | `highlightColor(Color)` | cyan | color of the selected row |
 | `matchStyle(Style)` | bold yellow | style of matched characters |
+| `theme(PickerTheme)` | — | apply a bundled theme |
 | `caseMode(CaseMode)` | `SMART` | `SMART` / `SENSITIVE` / `INSENSITIVE` |
 | `matcher(FuzzyMatcher)` | fzf v2 | swap the ranking algorithm |
+| `grammar(boolean)` | `false` | enable the fzf query grammar |
 | `sort(boolean)` | `true` | `false` filters only, keeping input order |
 | `multiSelect(boolean)` | `false` | Tab toggles, `onSelectMany` returns the set |
+| `scrollbar(ScrollBarPolicy)` | as needed | result-list scrollbar policy |
+| `scrollbarThumbColor(Color)` | — | scrollbar thumb color |
+| `preview(Function<T,String>)` | — | preview pane for the highlighted item |
+| `previewPosition(PreviewPosition)` | `RIGHT` | where the preview pane sits (`RIGHT`, `BOTTOM`, `NONE`) |
+| `previewSize(Constraint)` | 50% | size of the preview pane split |
+| `previewTitle(String)` | `""` | title shown above the preview pane |
+| `previewBorder(boolean)` | `true` | show border around the preview pane |
 | `onSelect(Consumer<T>)` | (none) | called with the chosen item |
 | `onSelectMany(Consumer<List<T>>)` | (none) | called with the toggled set |
 | `onCancel(Runnable)` | (none) | called on Esc |
 
 ## Styling with CSS
 
+Every styleable part is exposed as a CSS child selector, so a host app's stylesheet can
+theme the picker:
+
 | Selector | Targets |
 |---|---|
 | `FuzzyPicker` | the container |
+| `FuzzyPicker-prompt` | the prompt |
+| `FuzzyPicker-placeholder` | the placeholder |
 | `FuzzyPicker-match` | matched characters within a row |
-| `ListElement-item:selected` | the highlighted row |
-| `TextInputElement-cursor`, `TextInputElement-placeholder` | the query field |
+| `FuzzyPicker-header` | the header line |
+| `FuzzyPicker-counter` | the result counter |
+| `FuzzyPicker-item:selected` | the highlighted row |
 
 ```css
 FuzzyPicker-match { color: green; text-style: bold; }
 ```
 
-A programmatic `matchStyle(...)` overrides CSS. Leave it unset (or pass `null`) to let
-CSS apply.
-
-## How the matching works
-
-The matcher ports fzf's v2 algorithm: a Smith-Waterman dynamic program with affine
-gap penalties, boundary and camelCase bonuses, and rewards for consecutive matches.
-It exposes both the score and the matched character positions, which is what drives
-the highlighting. For the full details, see [docs/algorithm.md](../docs/algorithm.md).
+A programmatic `matchStyle(...)` (or a non-null `PickerTheme` field) overrides CSS. Leave
+it unset to let CSS apply.
 
 ## Demo
 
 ```sh
 ./garnish-demo/run.sh            # JVM
-./garnish-demo/run.sh --native   # GraalVM native image
+./garnish-demo/run.sh --native   # GraalVM native image (needs GraalVM for JDK 25)
 ```
+
+## Native image
+
+The library ships its GraalVM reachability metadata under
+`META-INF/native-image/dev.uilab/garnish/`, so downstream consumers building a native
+image get Tamboui's key bindings working without extra configuration. The picker itself
+adds no reflection: the matcher is pure arithmetic and the component is plain Tamboui
+elements.
+
+## Releasing
+
+The release plumbing (sources/javadoc jars, GPG signing, Central publishing) lives behind
+the `release` profile. Publishing to Maven Central is blocked until Tamboui ships a
+non-snapshot release, since Central rejects artifacts that resolve a `-SNAPSHOT`
+dependency. Until then garnish is consumed from the snapshot repo or built locally with
+`mvn install`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The fzf algorithm port is **clean-room** — derived
+from the documented algorithm and constants, never copied from fzf's source.
 
 ## License
 
-MIT.
+[MIT](../LICENSE).
