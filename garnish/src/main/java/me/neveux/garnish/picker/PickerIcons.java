@@ -18,7 +18,11 @@ package me.neveux.garnish.picker;
  */
 public record PickerIcons(String pointer, String selectedMarker, String unselectedMarker) {
 
-  /** The built-in defaults: Unicode arrow and filled/empty circles. */
+  /**
+   * The built-in defaults: Unicode arrow and filled/empty circles.
+   *
+   * @return the default icon bundle
+   */
   public static PickerIcons defaults() {
     return new PickerIcons("▶ ", "◉ ", "○ ");
   }
@@ -26,6 +30,8 @@ public record PickerIcons(String pointer, String selectedMarker, String unselect
   /**
    * Minimal ASCII preset — no arrow pointer, asterisk for selected, spaces for unselected. Useful
    * in environments where Unicode rendering is unreliable.
+   *
+   * @return the ASCII icon bundle
    */
   public static PickerIcons minimal() {
     return new PickerIcons("  ", "* ", "  ");
@@ -34,6 +40,8 @@ public record PickerIcons(String pointer, String selectedMarker, String unselect
   /**
    * Nerd Font preset — uses Nerd Font glyphs for a richer appearance. Requires a Nerd Font to be
    * installed and active in the terminal.
+   *
+   * @return the Nerd Font icon bundle
    */
   public static PickerIcons nerd() {
     return new PickerIcons(" ", " ", " ");

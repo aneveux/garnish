@@ -33,12 +33,12 @@ public record PickerTheme(
     Style counter,
     Color scrollbarThumb) {
 
-  /** A theme with every field unset, deferring entirely to CSS and built-in defaults. */
+  /** {@return a theme with every field unset, deferring entirely to CSS and built-in defaults} */
   public static PickerTheme defaults() {
     return new PickerTheme(null, null, null, null, null, null, null);
   }
 
-  /** A high-contrast Dracula-inspired theme. */
+  /** {@return a high-contrast Dracula-inspired theme} */
   public static PickerTheme dracula() {
     return new PickerTheme(
         Style.EMPTY.fg(Color.hex("#bd93f9")).bold(),
@@ -50,7 +50,7 @@ public record PickerTheme(
         Color.hex("#bd93f9"));
   }
 
-  /** A Gruvbox-inspired theme. */
+  /** {@return a Gruvbox-inspired theme} */
   public static PickerTheme gruvbox() {
     return new PickerTheme(
         Style.EMPTY.fg(Color.hex("#fabd2f")).bold(),
@@ -62,7 +62,7 @@ public record PickerTheme(
         Color.hex("#b8bb26"));
   }
 
-  /** Catppuccin Latte (light) theme. */
+  /** {@return a Catppuccin Latte (light) theme} */
   public static PickerTheme catppuccinLatte() {
     return new PickerTheme(
         Style.EMPTY.fg(Color.hex("#7287fd")).bold(),
@@ -74,7 +74,7 @@ public record PickerTheme(
         Color.hex("#7287fd"));
   }
 
-  /** Catppuccin Frappé theme. */
+  /** {@return a Catppuccin Frappé theme} */
   public static PickerTheme catppuccinFrappe() {
     return new PickerTheme(
         Style.EMPTY.fg(Color.hex("#ca9ee6")).bold(),
@@ -86,7 +86,7 @@ public record PickerTheme(
         Color.hex("#ca9ee6"));
   }
 
-  /** Catppuccin Macchiato theme. */
+  /** {@return a Catppuccin Macchiato theme} */
   public static PickerTheme catppuccinMacchiato() {
     return new PickerTheme(
         Style.EMPTY.fg(Color.hex("#c6a0f6")).bold(),
@@ -98,7 +98,7 @@ public record PickerTheme(
         Color.hex("#c6a0f6"));
   }
 
-  /** Catppuccin Mocha theme. */
+  /** {@return a Catppuccin Mocha theme} */
   public static PickerTheme catppuccinMocha() {
     return new PickerTheme(
         Style.EMPTY.fg(Color.hex("#cba6f7")).bold(),
@@ -110,7 +110,7 @@ public record PickerTheme(
         Color.hex("#cba6f7"));
   }
 
-  /** A no-color theme that relies on bold and reverse video only. */
+  /** {@return a no-color theme that relies on bold and reverse video only} */
   public static PickerTheme monochrome() {
     return new PickerTheme(
         Style.EMPTY.bold(),

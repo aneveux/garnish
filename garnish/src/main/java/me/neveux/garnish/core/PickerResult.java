@@ -50,23 +50,17 @@ public record PickerResult<T>(List<T> items, String query, boolean cancelled) {
     return new PickerResult<>(List.of(), query, true);
   }
 
-  /**
-   * @return true if the user cancelled (Esc) rather than confirming.
-   */
+  /** {@return true if the user cancelled (Esc) rather than confirming} */
   public boolean isCancelled() {
     return cancelled;
   }
 
-  /**
-   * @return true if the picker confirmed at least one item.
-   */
+  /** {@return true if the picker confirmed at least one item} */
   public boolean hasSelection() {
     return !items.isEmpty();
   }
 
-  /**
-   * @return the first selected item, if any.
-   */
+  /** {@return the first selected item, if any} */
   public Optional<T> first() {
     return items.isEmpty() ? Optional.empty() : Optional.of(items.get(0));
   }
