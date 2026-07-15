@@ -41,7 +41,7 @@ jobs:
 
       - name: Build, test, and deploy the incremental
         run: >
-          mvn -B -Prelease -Dset.changelist -pl garnish -am clean deploy
+          mvn -B -Prelease -Dset.changelist -Dignore.dirt -pl garnish -am clean deploy
           -DaltDeploymentRepository=gh-pages::file://$GITHUB_WORKSPACE/maven-repo
 
       - name: Publish javadoc (latest only)
