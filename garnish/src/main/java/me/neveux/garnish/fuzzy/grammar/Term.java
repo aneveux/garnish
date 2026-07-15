@@ -20,19 +20,35 @@ package me.neveux.garnish.fuzzy.grammar;
  */
 public sealed interface Term permits Term.Fuzzy, Term.Exact, Term.Prefix, Term.Suffix, Term.Negate {
 
-  /** The literal pattern this term matches against (empty for {@link Negate}). */
+  /** {@return the literal pattern this term matches against (empty for {@link Negate})} */
   String pattern();
 
-  /** A fuzzy subsequence term. */
+  /**
+   * A fuzzy subsequence term.
+   *
+   * @param pattern the literal pattern matched as a subsequence
+   */
   record Fuzzy(String pattern) implements Term {}
 
-  /** An exact-substring term ({@code 'foo}). */
+  /**
+   * An exact-substring term ({@code 'foo}).
+   *
+   * @param pattern the literal substring to match
+   */
   record Exact(String pattern) implements Term {}
 
-  /** A prefix-anchored term ({@code ^foo}). */
+  /**
+   * A prefix-anchored term ({@code ^foo}).
+   *
+   * @param pattern the literal prefix to match
+   */
   record Prefix(String pattern) implements Term {}
 
-  /** A suffix-anchored term ({@code foo$}). */
+  /**
+   * A suffix-anchored term ({@code foo$}).
+   *
+   * @param pattern the literal suffix to match
+   */
   record Suffix(String pattern) implements Term {}
 
   /**

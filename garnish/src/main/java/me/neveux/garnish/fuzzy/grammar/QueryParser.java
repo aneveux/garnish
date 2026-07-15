@@ -22,6 +22,9 @@ import java.util.List;
  */
 public final class QueryParser {
 
+  /** Creates a parser. The parser is stateless and safe to reuse across queries. */
+  public QueryParser() {}
+
   /**
    * Parses a query into AND groups; each group is a non-empty list of OR alternatives.
    *

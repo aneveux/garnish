@@ -21,6 +21,7 @@ import java.util.Optional;
  */
 public record PickerResult<T>(List<T> items, String query, boolean cancelled) {
 
+  /** Copies the item list defensively and normalizes a null query to the empty string. */
   public PickerResult {
     items = List.copyOf(items);
     query = query != null ? query : "";

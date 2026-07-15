@@ -21,6 +21,7 @@ public record MatchResult(int score, int[] positions) {
   /** Shared empty position array to avoid allocation for empty-query matches. */
   private static final int[] NO_POSITIONS = new int[0];
 
+  /** Normalizes a null or empty position array to the shared sentinel, cloning otherwise. */
   public MatchResult {
     if (positions == null || positions.length == 0) {
       positions = NO_POSITIONS;

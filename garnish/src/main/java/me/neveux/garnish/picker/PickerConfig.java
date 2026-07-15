@@ -96,195 +96,195 @@ public final class PickerConfig<T> {
 
   // ── accessors ──────────────────────────────────────────────────────────────
 
-  /** Returns the prompt string shown before the query field. */
+  /** {@return the prompt string shown before the query field} */
   public String prompt() {
     return prompt;
   }
 
-  /** Returns the placeholder string shown when the query is empty. */
+  /** {@return the placeholder string shown when the query is empty} */
   public String placeholder() {
     return placeholder;
   }
 
-  /** Returns the initial inline height in lines. */
+  /** {@return the initial inline height in lines} */
   public int height() {
     return height;
   }
 
   /**
-   * Returns the style applied to matched characters within a row, or {@code null} if unset (falls
-   * back to CSS then built-in default).
+   * {@return the style applied to matched characters within a row, or {@code null} if unset (falls
+   * back to CSS then built-in default)}
    */
   public Style matchStyle() {
     return matchStyle;
   }
 
-  /** Returns the style applied to the prompt text, or {@code null} if unset. */
+  /** {@return the style applied to the prompt text, or {@code null} if unset} */
   public Style promptStyle() {
     return promptStyle;
   }
 
-  /** Returns the style applied to the placeholder text, or {@code null} if unset. */
+  /** {@return the style applied to the placeholder text, or {@code null} if unset} */
   public Style placeholderStyle() {
     return placeholderStyle;
   }
 
-  /** Returns the style applied to the header line, or {@code null} if unset. */
+  /** {@return the style applied to the header line, or {@code null} if unset} */
   public Style headerStyle() {
     return headerStyle;
   }
 
-  /** Returns the style applied to the matched/total counter, or {@code null} if unset. */
+  /** {@return the style applied to the matched/total counter, or {@code null} if unset} */
   public Style counterStyle() {
     return counterStyle;
   }
 
-  /** Returns {@code true} if results are ranked by match score (default). */
+  /** {@return {@code true} if results are ranked by match score (default)} */
   public boolean sort() {
     return sort;
   }
 
-  /** Returns {@code true} if multi-select mode is enabled. */
+  /** {@return {@code true} if multi-select mode is enabled} */
   public boolean multiSelect() {
     return multiSelect;
   }
 
-  /** Returns {@code true} if fzf query grammar is enabled. */
+  /** {@return {@code true} if fzf query grammar is enabled} */
   public boolean grammar() {
     return grammar;
   }
 
-  /** Returns {@code true} if the list is rendered above the query row. */
+  /** {@return {@code true} if the list is rendered above the query row} */
   public boolean reverse() {
     return reverse;
   }
 
-  /** Returns {@code true} if the matched/total counter badge is shown. */
+  /** {@return {@code true} if the matched/total counter badge is shown} */
   public boolean showCounter() {
     return showCounter;
   }
 
-  /** Returns the header line shown above the query (empty string means hidden). */
+  /** {@return the header line shown above the query (empty string means hidden)} */
   public String header() {
     return header;
   }
 
-  /** Returns the message shown when no items match the query. */
+  /** {@return the message shown when no items match the query} */
   public String noMatchText() {
     return noMatchText;
   }
 
-  /** Returns the marker symbol prepended to toggled rows in multi-select mode. */
+  /** {@return the marker symbol prepended to toggled rows in multi-select mode} */
   public String selectedMarker() {
     return selectedMarker;
   }
 
-  /** Returns the marker symbol prepended to untoggled rows in multi-select mode. */
+  /** {@return the marker symbol prepended to untoggled rows in multi-select mode} */
   public String unselectedMarker() {
     return unselectedMarker;
   }
 
-  /** Returns the preview text provider, or {@code null} if no preview is configured. */
+  /** {@return the preview text provider, or {@code null} if no preview is configured} */
   public Function<T, String> preview() {
     return preview;
   }
 
-  /** Returns the position of the preview pane. */
+  /** {@return the position of the preview pane} */
   public PreviewPosition previewPosition() {
     return previewPosition;
   }
 
-  /** Returns the size constraint of the preview pane split. */
+  /** {@return the size constraint of the preview pane split} */
   public Constraint previewSize() {
     return previewSize;
   }
 
-  /** Returns the border title of the preview pane. */
+  /** {@return the border title of the preview pane} */
   public String previewTitle() {
     return previewTitle;
   }
 
-  /** Returns {@code true} if the preview pane is wrapped in a rounded border. */
+  /** {@return {@code true} if the preview pane is wrapped in a rounded border} */
   public boolean previewBorder() {
     return previewBorder;
   }
 
   /**
-   * Returns the explicit list height set via {@link #visibleItems(int)}, or {@code null} if not set
-   * (the picker falls back to {@link #height()}).
+   * {@return the explicit list height set via {@link #visibleItems(int)}, or {@code null} if not
+   * set (the picker falls back to {@link #height()})}
    */
   public Integer listHeight() {
     return listHeight;
   }
 
-  /** Returns {@code true} if the query row is wrapped in a rounded border. */
+  /** {@return {@code true} if the query row is wrapped in a rounded border} */
   public boolean inputBorder() {
     return inputBorder;
   }
 
-  /** Returns {@code true} if the results list is wrapped in a rounded border. */
+  /** {@return {@code true} if the results list is wrapped in a rounded border} */
   public boolean listBorder() {
     return listBorder;
   }
 
   /**
-   * Returns the border color applied to both the input and list borders, or {@code null} if unset.
+   * {@return the border color applied to both the input and list borders, or {@code null} if unset}
    */
   public Color borderColor() {
     return borderColor;
   }
 
-  /** Returns {@code true} if preview content is rendered as CommonMark/GFM markdown. */
+  /** {@return {@code true} if preview content is rendered as CommonMark/GFM markdown} */
   public boolean previewMarkdown() {
     return previewMarkdown;
   }
 
-  /** Returns the {@link FuzzyMatcher} used to rank candidates. */
+  /** {@return the {@link FuzzyMatcher} used to rank candidates} */
   public FuzzyMatcher matcher() {
     return matcher;
   }
 
-  /** Returns the case-comparison mode. */
+  /** {@return the case-comparison mode} */
   public CaseMode caseMode() {
     return caseMode;
   }
 
-  /** Returns the color applied to the highlighted (selected) row. */
+  /** {@return the color applied to the highlighted (selected) row} */
   public Color highlightColor() {
     return highlightColor;
   }
 
-  /** Returns the pointer symbol shown before the highlighted row. */
+  /** {@return the pointer symbol shown before the highlighted row} */
   public String pointer() {
     return pointer;
   }
 
-  /** Returns the result-list scrollbar policy. */
+  /** {@return the result-list scrollbar policy} */
   public ScrollBarPolicy scrollbar() {
     return scrollbar;
   }
 
-  /** Returns the scrollbar thumb color, or {@code null} if unset. */
+  /** {@return the scrollbar thumb color, or {@code null} if unset} */
   public Color scrollbarThumbColor() {
     return scrollbarThumbColor;
   }
 
-  /** Returns the initial query text the picker is seeded with. */
+  /** {@return the initial query text the picker is seeded with} */
   public String query() {
     return query;
   }
 
-  /** Returns the callback invoked with the chosen item on single-select confirm. */
+  /** {@return the callback invoked with the chosen item on single-select confirm} */
   public Consumer<T> onSelect() {
     return onSelect;
   }
 
-  /** Returns the callback invoked with all chosen items on multi-select confirm. */
+  /** {@return the callback invoked with all chosen items on multi-select confirm} */
   public Consumer<List<T>> onSelectMany() {
     return onSelectMany;
   }
 
-  /** Returns the callback invoked when the user cancels (Esc). */
+  /** {@return the callback invoked when the user cancels (Esc)} */
   public Runnable onCancel() {
     return onCancel;
   }

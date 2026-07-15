@@ -136,7 +136,7 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
 
   // ── selection access ─────────────────────────────────────────────────────────
 
-  /** Returns the currently highlighted item, if any results match. */
+  /** {@return the currently highlighted item, if any results match} */
   public Optional<T> selection() {
     refilterIfNeeded();
     if (filtered.isEmpty()) {
@@ -146,17 +146,17 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
     return Optional.of(filtered.get(index).item());
   }
 
-  /** Returns the items toggled in multi-select mode, in toggle order. */
+  /** {@return the items toggled in multi-select mode, in toggle order} */
   public List<T> toggledItems() {
     return List.copyOf(toggled);
   }
 
-  /** Returns the current query text. */
+  /** {@return the current query text} */
   public String query() {
     return query.text();
   }
 
-  /** Returns the number of items currently matching the query. */
+  /** {@return the number of items currently matching the query} */
   public int matchCount() {
     refilterIfNeeded();
     return filtered.size();
@@ -249,7 +249,7 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
 
   // ── rendering ─────────────────────────────────────────────────────────
 
-  /** Returns the number of fixed non-list rows (query row + optional header row + border rows). */
+  /** {@return the number of fixed non-list rows (query row + optional header row + border rows)} */
   private int fixedRows() {
     return 1
         + (config.header().isEmpty() ? 0 : 1)
