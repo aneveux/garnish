@@ -922,5 +922,39 @@ class FuzzyPickerTest {
               "5 visible list rows + 1 query row + 2 border rows (top + bottom) must produce height 8")
           .isEqualTo(8);
     }
+
+    @Test
+    @DisplayName("visibleItems with both input and list borders accounts for four border rows")
+    void visibleItems_withBothBorders_heightAccountsForFourBorderRows() {
+      FuzzyPicker<String> picker =
+          picker(
+              FRUITS,
+              PickerConfig.<String>defaults().visibleItems(5).inputBorder(true).listBorder(true));
+      var size = picker.preferredSize(80, 20, RenderContext.empty());
+      assertThat(size.height())
+          .as(
+              "5 visible list rows + 1 query row + 2 input-border rows + 2 list-border rows"
+                  + " must produce height 10")
+          .isEqualTo(10);
+    }
+
+    @Test
+    @DisplayName("visibleItems with header and both borders sums every fixed row")
+    void visibleItems_withHeaderAndBothBorders_heightSumsAllFixedRows() {
+      FuzzyPicker<String> picker =
+          picker(
+              FRUITS,
+              PickerConfig.<String>defaults()
+                  .visibleItems(5)
+                  .header("Pick:")
+                  .inputBorder(true)
+                  .listBorder(true));
+      var size = picker.preferredSize(80, 20, RenderContext.empty());
+      assertThat(size.height())
+          .as(
+              "5 visible list rows + 1 query row + 1 header row + 2 input-border rows"
+                  + " + 2 list-border rows must produce height 11")
+          .isEqualTo(11);
+    }
   }
 }

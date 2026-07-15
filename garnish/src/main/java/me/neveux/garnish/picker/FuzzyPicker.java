@@ -513,8 +513,7 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
    * @throws Exception if terminal initialization fails
    */
   public List<T> runMulti() throws Exception {
-    config.multiSelect(true);
-    return runResult().items();
+    return runResult(true).items();
   }
 
   /**
@@ -525,12 +524,19 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
    * @throws Exception if terminal initialization fails
    */
   public PickerResult<T> runResult() throws Exception {
+    return runResult(false);
+  }
+
+  private PickerResult<T> runResult(boolean forceMultiSelect) throws Exception {
     List<T> chosen = new ArrayList<>();
     boolean[] cancelled = {false};
     boolean previousMultiSelect = config.multiSelect();
     Consumer<T> previousSelect = config.onSelect();
     Consumer<List<T>> previousSelectMany = config.onSelectMany();
     Runnable previousCancel = config.onCancel();
+    if (forceMultiSelect) {
+      config.multiSelect(true);
+    }
     Bindings runBindings =
         config.multiSelect()
             ? BindingSets.defaults().toBuilder().unbind("focusNext").build()
@@ -592,8 +598,7 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
    */
   public static <T> List<T> promptMulti(List<T> items, Function<T, String> toText)
       throws Exception {
-    return new FuzzyPicker<>(items, toText, PickerConfig.<T>defaults().multiSelect(true))
-        .runMulti();
+    return new FuzzyPicker<>(items, toText, PickerConfig.defaults()).runMulti();
   }
 
   /**

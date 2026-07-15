@@ -1,18 +1,19 @@
 # Trellis State
 
 ## Current
-Focus: idle — v0.1.0 released; master tagged, ready to push to aneveux/garnish.
-Plan: none
-Progress: done
-Last: 2026-06-29 12:00:00
+Focus: idle — Plan #006 complete (PickerConfig extracted, FuzzyPicker fluent setters removed; breaking API change). Review PASS.
+Plan: 006-extract-pickerconfig (done)
+Progress: done — all 9 tasks complete, 234 tests green via mvn verify
+Last: 2026-06-30
 
 ## Pending Decisions
 - FuzzyPicker run()/runMulti()/runResult() throws IOException narrowing: blocked by Tamboui API — InlineToolkitRunner.build() and .run() both declare `throws Exception` (not IOException). Cannot narrow without catching Exception and rethrowing, which would hide non-IO failures. Revisit when Tamboui narrows its own API.
 - Plan #003 placed PickerIcons in dev.uilab.garnish.theme (mirroring PickerTheme), but the TDD test used it without import from dev.uilab.garnish.picker. Moved to picker package to satisfy TDD constraint. If theme package is preferred, add a re-export or an import to the test.
-- MarkdownRenderer bracket escape uses \[ (backslash-bracket) rather than [[ (Tamboui standard). The [[ escape produces [[here]] which still contains [here] as a substring and fails doesNotContain("[here]"). Backslash is not a Tamboui-documented escape, so \[here\] renders literally as \[here\] in the preview. Acceptable for test correctness; revisit if Tamboui adds proper \[ support or if the test assertion changes.
-- previewMarkdown uses markupText() not richText() — plan said richText() but Tamboui richText() ignores markup tags. Using markupText() is correct for rendering Markdown-converted content.
+- previewMarkdown now delegates to Tamboui MarkdownElement (tamboui-toolkit-markdown) — hand-rolled MarkdownRenderer deleted. Full CommonMark/GFM in preview panes.
+- Plan #006 not in task list but fixed (breakage my change exposed): garnish/README.md embedded-usage example and Garnish.java class javadoc both showed the removed FuzzyPicker fluent chain; rewrote both to use PickerConfig so the docs compile against the new API. promptMulti now builds PickerConfig.multiSelect(true) explicitly (was relying on runMulti's internal set). Plan #006 also suggested an ADR-006 in DECISIONS.md documenting the flat-API→PickerConfig switch — not added; left for the user.
 
 ## Learnings
+- 2026-06-30 | Plan #006 review: PickerConfig extraction moved the grammarMatcher lazy cache to FuzzyPicker, but caseMode()/matcher() reset of that cache could not follow to PickerConfig. Safe only because config is built-before-construction (immutable-by-convention) so the cache is always built from the final config; post-construction config mutation is the lone (idiomatically-unreachable) stale-cache path. runMulti() sets config.multiSelect(true) without restoring — reusing one config for a later single-select picker would inherit multiSelect.
 - 2026-06-26 | GrammarMatcher.fold() uses fully-qualified java.util.Locale.ROOT (no import) — only file in the project without a short-form Locale import; flagged in audit:consistency
 - 2026-06-25 | GrammarMatcherLocaleTest, MatchResultMutableAliasTest, FuzzyPickerEdgeCaseTest created: locale tests FAIL (3), positions-clone tests FAIL (2), null-toText tests ERROR/NPE (4); SelectionClamp tests pass because Tamboui ListElement already clamps selectPrevious() at 0 — Math.max(0,...) in FuzzyPicker.selection() is defensive-only
 - 2026-06-25 | Java 25 requires Locale.of("tr","TR") not new Locale("tr","TR") (deprecated constructor)
@@ -26,8 +27,15 @@ Last: 2026-06-29 12:00:00
 - 2026-06-25 | parent pom.xml already had licenses/developers/scm blocks but with wrong repo URLs (pointed to garnish not uilab); also had source/javadoc plugins in pluginManagement via property versions — Wave 4 tasks were partially pre-done
 - 2026-06-25 | WHITE_CHARS in Scoring.java contained two dead non-ASCII bytes: U+0085 (NEL, c2 85) and U+00A0 (NBSP, c2 a0); they were silently embedded in the string literal after \r but could never be reached because charClass() guards indexOf() with c < 128; Java Character.isWhitespace() also returns false for both, so they classified as CHAR_NON_WORD
 
+- 2026-06-29 | TDD baseline for plan #006 (PickerConfig extraction): PickerConfigTest.java (new, 35 tests in Defaults/FluentSetters/NullGuards nested classes) and GarnishTest.java WithConfig nested class (3 tests). All fail at compilation — `cannot find symbol: PickerConfig`. Commit d51aa17.
+- 2026-06-30 | PickerConfig extraction moved the grammarMatcher cache to FuzzyPicker but the caseMode()/matcher() reset of that cache could not follow; safe only because config is now built-before-construction (immutable-by-convention), so the cache is always built from the final config — post-construction config mutation is the lone (unreachable in idiomatic use) stale-cache path.
+- 2026-06-30 | Plan #006 working tree arrived in a half-done state: PickerConfig.java + Garnish overloads + InlineDemo migration were already present, but FuzzyPicker still carried all fluent config setters as delegating shims and the test files still chained them. Real work was removing the shims, moving highlightColor/pointer/scrollbar/scrollbarThumbColor/query-seed into PickerConfig, and migrating FuzzyPickerTest construction.
+- 2026-06-30 | The save-on-format hook strips a newly added import the instant it's still unused; add the field referencing the type FIRST, then the import — otherwise the import is reverted between edits.
+- 2026-06-30 | FuzzyPickerEdgeCaseTest needed no migration — it only ever used Garnish.fuzzyPicker(items[, toText]) with no fluent config chains, so task 6 was a no-op.
+- 2026-06-30 | PickerConfig.theme() must map PickerTheme.selectedRow()→highlightColor and scrollbarThumb()→scrollbarThumbColor (plain values), and icons() must map PickerIcons.pointer()→pointer; FuzzyPicker applies these to its ListElement at construction, since the widget no longer owns those setters.
+
 ## Audits
-Last audit: 2026-06-29 (sweep — 2 commits delta, all clean)
+Last audit: 2026-06-29 (sweep — 9 commits delta, 5 warnings)
 Report: .trellis/audits/2026-06-29-sweep.md
 Commits since last audit: 0
 

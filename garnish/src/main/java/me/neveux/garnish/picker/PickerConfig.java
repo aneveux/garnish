@@ -600,7 +600,9 @@ public final class PickerConfig<T> {
   /**
    * Applies a {@link PickerTheme}. Each non-null field is set as an explicit style and wins over
    * CSS; null fields are left to CSS and the built-in defaults. Passing {@code null} resets every
-   * themed style to unset.
+   * themed style to unset. The row and scrollbar-thumb colors are only overridden when the theme
+   * sets them — a {@code null} theme (or one leaving those fields unset) keeps the current {@link
+   * #highlightColor()} and {@link #scrollbarThumbColor()}.
    *
    * @param theme the theme to apply, or {@code null} to reset
    * @return {@code this}

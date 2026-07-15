@@ -37,3 +37,11 @@
 {"ts":"2026-06-29T11:05:00","event":"completion","plan_id":null,"path":"simple","data":{"agents_spawned":0,"fix_cycles":0,"verdict":"none"}}
 {"ts":"2026-06-29T11:22:00","event":"completion","plan_id":null,"path":"simple","data":{"agents_spawned":0,"fix_cycles":0,"verdict":"none"}}
 {"ts":"2026-06-29T12:00:00","event":"completion","plan_id":"005","path":"complex","data":{"agents_spawned":1,"fix_cycles":0,"verdict":"pass"}}
+{"ts":"2026-06-29T00:00:00","event":"completion","plan_id":null,"path":"complex","data":{"agents_spawned":4,"fix_cycles":1,"verdict":"pass"}}
+{"ts":"2026-06-30T00:00:00","event":"worker_complete","plan_id":"006","path":"standard","data":{"role":"test_writer","verdict":"none"}}
+{"ts":"2026-06-30T00:00:01","event":"tdd_gate","plan_id":"006","path":"standard","data":{"decision":"approved","test_commit_hash":"d51aa174fb5de1e205d00d79580509f70765d82d"}}
+{"ts":"2026-06-30T00:00:02","event":"plan_start","plan_id":"006","path":"standard","data":{"title":"Extract PickerConfig — replace FuzzyPicker fluent API","baseline_hash":"d51aa174fb5de1e205d00d79580509f70765d82d"}}
+{"ts":"2026-06-30T00:00:03","event":"worker_complete","plan_id":"006","path":"standard","data":{"role":"implement","verdict":"none"}}
+{"ts":"2026-06-30T00:00:04","event":"worker_complete","plan_id":"006","path":"standard","data":{"role":"review","verdict":"pass"}}
+{"ts":"2026-06-30T00:00:05","event":"review_verdict","plan_id":"006","path":"standard","data":{"verdict":"PASS","issues_count":0}}
+{"ts":"2026-06-30T00:00:06","event":"completion","plan_id":"006","path":"standard","data":{"agents_spawned":3,"fix_cycles":0,"verdict":"pass"}}

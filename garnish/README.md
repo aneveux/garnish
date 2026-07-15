@@ -117,7 +117,7 @@ Pass `.grammar(true)` to enable fzf's query syntax. Terms are space-separated AN
 ### Preview pane
 
 ```java
-picker.preview(item -> renderPreview(item))   // Function<T, String>
+config.preview(item -> renderPreview(item))   // Function<T, String>
       .previewPosition(PreviewPosition.RIGHT)  // RIGHT, BOTTOM, or NONE
       .previewSize(Constraint.percentage(50))
       .previewTitle("Preview");
@@ -130,7 +130,7 @@ the styles; derive your own with `withMatch(...)` / `withSelectedRow(...)`. Them
 null fall through to CSS and then the built-in defaults.
 
 ```java
-picker.theme(PickerTheme.gruvbox().withMatch(Style.EMPTY.fg(Color.PINK)));
+config.theme(PickerTheme.gruvbox().withMatch(Style.EMPTY.fg(Color.PINK)));
 ```
 
 ### Icons
@@ -145,7 +145,7 @@ Null fields keep the current value. Factory methods:
 | `PickerIcons.nerd()` | Nerd Font glyph | Nerd Font glyph | Nerd Font glyph |
 
 ```java
-picker.icons(PickerIcons.minimal());
+config.icons(PickerIcons.minimal());
 ```
 
 ## Keys

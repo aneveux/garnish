@@ -95,5 +95,29 @@
       "tester_specialist": null,
       "completed": "2026-06-29"
     }
+  ,
+    {
+      "plan_id": null,
+      "title": "code style sweep — local reviews, var modernisation, @Nested/@DisplayName, POM cleanup",
+      "path": "complex",
+      "agents_spawned": 4,
+      "review_verdict": "pass",
+      "fix_cycles": 1,
+      "tdd_used": false,
+      "tester_specialist": null,
+      "completed": "2026-06-29"
+    }
+  ,
+    {
+      "plan_id": "006",
+      "title": "Extract PickerConfig — replace FuzzyPicker fluent API",
+      "path": "standard",
+      "agents_spawned": 3,
+      "review_verdict": "pass",
+      "fix_cycles": 0,
+      "tdd_used": true,
+      "tester_specialist": "java:java-tester",
+      "completed": "2026-06-30"
+    }
   ]
 }

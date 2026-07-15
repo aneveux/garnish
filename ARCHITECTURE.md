@@ -24,6 +24,7 @@ Garnish is currently a one-component library; it is designed to hold more. The f
    - `Garnish`: Static factory (`fuzzyPicker(items, toText)`, `fuzzyPicker(items, toText, config)`).
    - `PickerResult<T>`: Outcome record (items, query, cancelled).
    - `PreviewPosition`: Enum for preview pane placement (RIGHT/BOTTOM/NONE).
+   - `PickerIcons`: Record bundling icon overrides (pointer, selected/unselected markers); applied via `PickerConfig.icons()`.
 
 4. **theme/** — Optional styling
    - `PickerTheme`: Record bundling Color/Style overrides.
