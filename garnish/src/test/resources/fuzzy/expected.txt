@@ -2,12 +2,12 @@
 git commit --amend
 git config --global
 GitConfigProvider.java
-src/main/java/dev/uilab/garnish/core/PickerResult.java
+src/main/java/me/neveux/garnish/core/PickerResult.java
 git checkout
-src/main/java/dev/uilab/garnish/fuzzy/Scoring.java
-src/main/java/dev/uilab/garnish/fuzzy/CaseMode.java
+src/main/java/me/neveux/garnish/fuzzy/Scoring.java
+src/main/java/me/neveux/garnish/fuzzy/CaseMode.java
 GrammarMatcherLocaleTest.java
-src/main/java/dev/uilab/garnish/picker/PreviewPosition.java
+src/main/java/me/neveux/garnish/picker/PreviewPosition.java
 config/application.yaml
 
 # query: config
@@ -18,9 +18,9 @@ webpack.config.js
 GitConfigProvider.java
 
 # query: fzf
-src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
-src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
-src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
+src/main/java/me/neveux/garnish/fuzzy/FzfV2Matcher.java
+src/test/java/me/neveux/garnish/fuzzy/FzfV2MatcherTest.java
+src/main/java/me/neveux/garnish/fuzzy/FuzzyMatcher.java
 
 # query: git
 git checkout
@@ -29,18 +29,18 @@ git config --global
 GitConfigProvider.java
 git rebase --interactive
 .github/workflows/build.yml
-dev/uilab/garnish/theme/PickerTheme.java
+me/neveux/garnish/theme/PickerTheme.java
 docs/algorithm.md
-src/main/java/dev/uilab/garnish/fuzzy/MatchResult.java
-src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
-src/test/java/dev/uilab/garnish/picker/FuzzyPickerTest.java
-src/main/java/dev/uilab/garnish/picker/PreviewPosition.java
-src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
-src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
-src/main/java/dev/uilab/garnish/core/PickerResult.java
-src/test/java/dev/uilab/garnish/fuzzy/grammar/QueryParserTest.java
+src/main/java/me/neveux/garnish/fuzzy/MatchResult.java
+src/test/java/me/neveux/garnish/fuzzy/FzfV2MatcherTest.java
+src/test/java/me/neveux/garnish/picker/FuzzyPickerTest.java
+src/main/java/me/neveux/garnish/picker/PreviewPosition.java
+src/main/java/me/neveux/garnish/fuzzy/FzfV2Matcher.java
+src/main/java/me/neveux/garnish/fuzzy/FuzzyMatcher.java
+src/main/java/me/neveux/garnish/core/PickerResult.java
+src/test/java/me/neveux/garnish/fuzzy/grammar/QueryParserTest.java
 config/application.yaml
-src/test/java/dev/uilab/garnish/fuzzy/grammar/GrammarMatcherTest.java
+src/test/java/me/neveux/garnish/fuzzy/grammar/GrammarMatcherTest.java
 
 # query: fbb
 FooBarBaz.java
@@ -50,26 +50,26 @@ config/application.yaml
 src/main/resources/application.yml
 my-app/src/index.ts
 scrapple-game-engine
-src/main/java/dev/uilab/garnish/picker/PreviewPosition.java
-src/main/java/dev/uilab/garnish/picker/FuzzyPicker.java
-src/test/java/dev/uilab/garnish/picker/FuzzyPickerTest.java
+src/main/java/me/neveux/garnish/picker/PreviewPosition.java
+src/main/java/me/neveux/garnish/picker/FuzzyPicker.java
+src/test/java/me/neveux/garnish/picker/FuzzyPickerTest.java
 
 # query: java
 src/main/java/com/example/MyService.java
 src/main/java/com/example/UserServiceV2.java
-src/main/java/dev/uilab/garnish/fuzzy/Scoring.java
-src/main/java/dev/uilab/garnish/picker/Garnish.java
-src/main/java/dev/uilab/garnish/fuzzy/CaseMode.java
-src/main/java/dev/uilab/garnish/fuzzy/MatchResult.java
-src/main/java/dev/uilab/garnish/core/PickerResult.java
-src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
-src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
-src/main/java/dev/uilab/garnish/picker/FuzzyPicker.java
-src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
-src/main/java/dev/uilab/garnish/picker/PreviewPosition.java
-src/test/java/dev/uilab/garnish/picker/FuzzyPickerTest.java
-src/test/java/dev/uilab/garnish/fuzzy/grammar/QueryParserTest.java
-src/test/java/dev/uilab/garnish/fuzzy/grammar/GrammarMatcherTest.java
+src/main/java/me/neveux/garnish/fuzzy/Scoring.java
+src/main/java/me/neveux/garnish/picker/Garnish.java
+src/main/java/me/neveux/garnish/fuzzy/CaseMode.java
+src/main/java/me/neveux/garnish/fuzzy/MatchResult.java
+src/main/java/me/neveux/garnish/core/PickerResult.java
+src/main/java/me/neveux/garnish/fuzzy/FzfV2Matcher.java
+src/main/java/me/neveux/garnish/fuzzy/FuzzyMatcher.java
+src/main/java/me/neveux/garnish/picker/FuzzyPicker.java
+src/test/java/me/neveux/garnish/fuzzy/FzfV2MatcherTest.java
+src/main/java/me/neveux/garnish/picker/PreviewPosition.java
+src/test/java/me/neveux/garnish/picker/FuzzyPickerTest.java
+src/test/java/me/neveux/garnish/fuzzy/grammar/QueryParserTest.java
+src/test/java/me/neveux/garnish/fuzzy/grammar/GrammarMatcherTest.java
 FooBarBaz.java
 ScoringTest.java
 CaseModeTest.java
@@ -79,28 +79,28 @@ DatabaseMigration.java
 HttpRequestHandler.java
 FuzzyPickerEdgeCaseTest.java
 GrammarMatcherLocaleTest.java
-dev/uilab/garnish/theme/PickerTheme.java
+me/neveux/garnish/theme/PickerTheme.java
 
 # query: v2
 affable-helper-v2
 getUserByEmailV2
 src/main/java/com/example/UserServiceV2.java
-src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
-src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
+src/main/java/me/neveux/garnish/fuzzy/FzfV2Matcher.java
+src/test/java/me/neveux/garnish/fuzzy/FzfV2MatcherTest.java
 
 # query: src/main
 src/main/resources/application.yml
 src/main/java/com/example/MyService.java
 src/main/java/com/example/UserServiceV2.java
-src/main/java/dev/uilab/garnish/fuzzy/Scoring.java
-src/main/java/dev/uilab/garnish/picker/Garnish.java
-src/main/java/dev/uilab/garnish/fuzzy/CaseMode.java
-src/main/java/dev/uilab/garnish/fuzzy/MatchResult.java
-src/main/java/dev/uilab/garnish/core/PickerResult.java
-src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
-src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
-src/main/java/dev/uilab/garnish/picker/FuzzyPicker.java
-src/main/java/dev/uilab/garnish/picker/PreviewPosition.java
+src/main/java/me/neveux/garnish/fuzzy/Scoring.java
+src/main/java/me/neveux/garnish/picker/Garnish.java
+src/main/java/me/neveux/garnish/fuzzy/CaseMode.java
+src/main/java/me/neveux/garnish/fuzzy/MatchResult.java
+src/main/java/me/neveux/garnish/core/PickerResult.java
+src/main/java/me/neveux/garnish/fuzzy/FzfV2Matcher.java
+src/main/java/me/neveux/garnish/fuzzy/FuzzyMatcher.java
+src/main/java/me/neveux/garnish/picker/FuzzyPicker.java
+src/main/java/me/neveux/garnish/picker/PreviewPosition.java
 
 # query: Java
 

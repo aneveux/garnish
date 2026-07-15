@@ -6,12 +6,13 @@ library; the bar is correctness, a tight API, and tests for anything non-trivial
 ## Building
 
 ```sh
-mvn verify          # compile, test, coverage gate (needs JDK 25)
-./garnish-demo/run.sh            # run the demo on the JVM
-./garnish-demo/run.sh --native   # build and run the GraalVM native image
+mvn verify                          # compile, test, coverage gate (needs JDK 25)
+mvn clean package -Pnative -pl garnish-demo -am  # build the garnish-demo native image
+./garnish-demo/run.sh               # run the demo on the JVM
+./garnish-demo/run.sh --native      # build and run the GraalVM native image
 ```
 
-- **Java 25** is required (the project targets `release 25`).
+- **Java 25** is required (the project targets `release 25`). Set `JAVA_HOME` or ensure `java`/`mvn` resolve to JDK 25.
 - Native builds need **GraalVM for JDK 25** (`GRAALVM_TOOLCHAIN` / `GRAALVM_HOME`).
 
 ## The fzf algorithm port is clean-room
@@ -33,7 +34,7 @@ Correctness is pinned by `GoldenCorpusTest`, which asserts exact-order parity ag
   way (it stays unit-testable and native-trivial).
 - The library depends on `tamboui-toolkit` only — **never a backend**. The app picks the
   backend.
-- Tests: JUnit 5 + AssertJ + Mockito. Assert public outcomes, not internals. Name tests
+- Tests: JUnit 6 + AssertJ. Assert public outcomes, not internals. Name tests
   `whatWhen_then` / `shouldX_whenY`.
 - Keep diffs minimal and scoped to the change.
 

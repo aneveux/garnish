@@ -1,17 +1,13 @@
-# garnish
+# garnish 🌿
 
-Tamboui component library — terminal UI components for Java CLI tools.
-
-The first component is **[FuzzyPicker](garnish/)**: an inline, fzf-style fuzzy
-selector with a faithful port of fzf's v2 ranking algorithm, match highlighting,
-preview panes, themes, single and multi-select, and GraalVM native-image support.
+[Tamboui](https://github.com/tamboui/tamboui) is a solid TUI toolkit for Java, but it stops at primitives — layouts, inputs, lists. garnish sits on top of it and provides higher-level, reusable components for building terminal UIs. Personal library; components get added when there's a real need.
 
 ## Modules
 
 | Module | Description |
 |---|---|
-| [`garnish`](garnish/) | Library — add this as a dependency. See [garnish/README.md](garnish/README.md) for install and usage. |
-| [`garnish-demo`](garnish-demo/) | Demo application — run it to see FuzzyPicker in action |
+| [`garnish`](garnish/) | The library — add this as a dependency. Provides reusable Tamboui components. See [garnish/README.md](garnish/README.md) for install and usage. |
+| [`garnish-demo`](garnish-demo/) | Demo application — runs FuzzyPicker against a sample dataset so you can see it in action. |
 
 ## License
 

@@ -7,11 +7,11 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 GRAALVM_TOOLCHAIN="${GRAALVM_TOOLCHAIN:-oracle-graalvm-25}"
 GRAALVM_HOME="${GRAALVM_HOME:-$(mise where "java@${GRAALVM_TOOLCHAIN}" 2>/dev/null || true)}"
 
-mvn_demo() {
+run_maven_demo() {
 	mvn -f "$ROOT_DIR/pom.xml" -pl garnish-demo -am "$@"
 }
 
-eval_prop() {
+resolve_property() {
 	# Evaluate against the demo module only (no -am) so project.* resolves to the demo.
 	mvn -f "$ROOT_DIR/pom.xml" -pl garnish-demo -q help:evaluate \
 		-Dexpression="$1" -DforceStdout 2>/dev/null
@@ -26,15 +26,15 @@ if [[ "${1:-}" == "--native" ]]; then
 	if [[ ! -f "$SCRIPT_DIR/target/garnish-demo" ]]; then
 		echo "Building native image (this takes ~60s)..."
 		JAVA_HOME="$GRAALVM_HOME" PATH="$GRAALVM_HOME/bin:$PATH" \
-			mvn_demo -Pnative package -q
+			run_maven_demo -Pnative package -q
 	fi
 	exec "$SCRIPT_DIR/target/garnish-demo" "$@"
 else
 	JAR=$(ls "$SCRIPT_DIR/target/garnish-demo-"*.jar 2>/dev/null |
 		grep -v sources | grep -v javadoc | head -1)
-	MAIN_CLASS="$(eval_prop demo.mainClass)"
+	MAIN_CLASS="$(resolve_property demo.mainClass)"
 	if [[ -z "$JAR" ]]; then
-		mvn_demo package -q
+		run_maven_demo package -q
 		JAR=$(ls "$SCRIPT_DIR/target/garnish-demo-"*.jar 2>/dev/null |
 			grep -v sources | grep -v javadoc | head -1)
 	fi

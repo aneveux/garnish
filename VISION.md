@@ -1,26 +1,22 @@
 # garnish — Vision
 
 ## Purpose
-Personal Tamboui component library. FuzzyPicker is the first component; others will follow.
+Garnish is my personal Tamboui component library for CLI and TUI applications I build. I made it public because I appreciate the birth of a terminal application framework in Java.
 
-## Target User
-Developers building TUI applications with Tamboui who want inline fzf-style fuzzy selection. Primary use: command selectors, branch pickers, log filtering in CLI tools, interactive REPL/shell features.
+## Target Users
+Developers building CLI and TUI applications with Tamboui who are missing some components and happen to find them here. I don't aim to provide a full-fledged component catalog — this is my personal collection that I'm happy to share.
 
 ## Principles
-1. **Fidelity to fzf:** Clean-room port of fzf v2 algorithm; exact-order parity, predictable results users know from their shell.
-2. **Composable, not modal:** Embeds as a normal Tamboui element in layouts; no alternate screen required.
-3. **Unicode-aware by default:** All matching and highlighting operate on code points, not UTF-16 chars.
-4. **Separation of configuration from runtime:** `PickerConfig<T>` carries all presentation and behaviour settings; `FuzzyPicker<T>` owns only runtime state (query, filter cache, selection). Configuration can be built independently and reused or shared.
-5. **GraalVM native-first:** No subprocess, no C interop — compiles to native image trivially.
+1. **Composable:** Components follow Tamboui's architecture, standards, and good practices; they embed naturally into any layout.
+2. **GraalVM native-first:** No subprocess, no C interop — every component compiles to a native image trivially.
+3. **Configurable:** Behaviour and presentation are separated from runtime state; components are configurable and reusable.
+4. **Well-tested:** Automated tests cover behaviour, not internals.
 
 ## Non-Goals
-1. No interactive preview that modifies backend state — preview is read-only text.
-2. No pluggable rendering beyond CSS + PickerTheme — styling stays in Tamboui's model.
-3. No readline history or query undo — query is a single TextInputState.
-4. No plugin system — grammar terms are sealed and fixed; extensibility via FuzzyMatcher interface.
+- Providing features not directly related to TUI and CLI components. Some algorithms tightly linked to a specific UI component may be implemented, but the library won't handle things like data storage or general-purpose utilities.
+- Providing a complete, exhaustive component catalog.
 
 ## Constraints
-- Depends on tamboui-toolkit (currently SNAPSHOT; blocks Maven Central until tamboui GA).
-- Case-mode is global to the matcher, not per-term.
-- Positions are code-point indexed; callers needing UTF-16 offsets map back themselves.
-- Multi-select toggled set survives query changes (by design, matching fzf) but not across runs.
+- As few dependencies as possible.
+- GraalVM compatible — every component must compile to a native image without extra configuration.
+- Automatically tested — no component ships without tests.

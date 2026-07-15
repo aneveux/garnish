@@ -42,3 +42,8 @@ garnish-demo/garnish-demo
 # OS
 .DS_Store
 Thumbs.db
+
+# AI assistant / tooling state (per-machine, not project source)
+.claude/
+.claudeignore
+.trellis/

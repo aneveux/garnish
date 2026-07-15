@@ -1,15 +1,9 @@
 # garnish
 
-A component library for [Tamboui](https://github.com/tamboui/tamboui), the Java TUI
-framework. garnish holds the terminal UI components I reuse across CLI projects — the
-gum-for-Java idea, built on Tamboui's toolkit.
+A personal component library for [Tamboui](https://github.com/tamboui/tamboui), the Java TUI
+framework. garnish holds the terminal UI components I reuse across CLI projects.
 
-The first component is **FuzzyPicker**: an inline, fzf-style fuzzy selector with a
-faithful port of fzf's v2 ranking algorithm, match highlighting, preview panes, themes,
-single and multi-select, and GraalVM native-image support.
-
-> **Status:** v0.1.0. Published on GitHub. Not yet on Maven Central — it depends on
-> a Tamboui snapshot, which Central won't accept (see [Releasing](#releasing)).
+> **Status:** v0.1.0. Published on GitHub Packages.
 
 ## Requirements
 
@@ -29,19 +23,14 @@ application (the demo uses `tamboui-jline3-backend`).
 </dependency>
 ```
 
-Snapshots come from the Sonatype snapshot repository:
+garnish is published to GitHub Packages. Add the repository to your Maven settings or `pom.xml`:
 
 ```xml
 <repository>
-  <id>sonatype-snapshots</id>
-  <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-  <snapshots><enabled>true</enabled></snapshots>
+  <id>github-garnish</id>
+  <url>https://maven.pkg.github.com/aneveux/garnish</url>
 </repository>
 ```
-
-> **Note**: garnish depends on `tamboui-toolkit`, which is currently published as a
-> snapshot. Both artifacts resolve from the Sonatype snapshot repository shown above.
-> A stable release will follow once tamboui reaches GA.
 
 ## Quick start
 
@@ -125,9 +114,10 @@ config.preview(item -> renderPreview(item))   // Function<T, String>
 
 ### Themes
 
-Built-in themes (`PickerTheme.dracula()`, `gruvbox()`, `monochrome()`, `defaults()`) bundle
-the styles; derive your own with `withMatch(...)` / `withSelectedRow(...)`. Theme fields left
-null fall through to CSS and then the built-in defaults.
+Built-in themes: `PickerTheme.dracula()`, `gruvbox()`, `catppuccinLatte()`,
+`catppuccinFrappe()`, `catppuccinMacchiato()`, `catppuccinMocha()`, `monochrome()`, `defaults()`.
+Derive your own with `withMatch(...)` / `withSelectedRow(...)`. Theme fields left null fall
+through to CSS and then the built-in defaults.
 
 ```java
 config.theme(PickerTheme.gruvbox().withMatch(Style.EMPTY.fg(Color.PINK)));
@@ -238,11 +228,9 @@ elements.
 
 ## Releasing
 
-The release plumbing (sources/javadoc jars, GPG signing, Central publishing) lives behind
-the `release` profile. Publishing to Maven Central is blocked until Tamboui ships a
-non-snapshot release, since Central rejects artifacts that resolve a `-SNAPSHOT`
-dependency. Until then garnish is consumed from the snapshot repo or built locally with
-`mvn install`.
+The release plumbing (sources/javadoc jars, signing) lives behind the `release` profile.
+garnish is published to GitHub Packages. Maven Central is a future option once there is
+broader adoption.
 
 ## Contributing
 

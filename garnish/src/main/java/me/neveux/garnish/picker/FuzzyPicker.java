@@ -288,17 +288,8 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
 
     if (!previewEnabled()) {
       List<Element> rows = new ArrayList<>();
-      if (!config.header().isEmpty()) {
-        rows.add(
-            text(config.header()).style(effectiveHeaderStyle).constraint(Constraint.length(1)));
-      }
-      if (config.reverse()) {
-        rows.add(results);
-        rows.add(queryRow);
-      } else {
-        rows.add(queryRow);
-        rows.add(results);
-      }
+      headerRow().ifPresent(rows::add);
+      addInOrder(rows, queryRow, results);
       return column(rows.toArray(new Element[0]));
     }
 
@@ -306,39 +297,38 @@ public final class FuzzyPicker<T> extends StyledElement<FuzzyPicker<T>> {
 
     if (config.previewPosition() == PreviewPosition.BOTTOM) {
       List<Element> rows = new ArrayList<>();
-      if (!config.header().isEmpty()) {
-        rows.add(
-            text(config.header()).style(effectiveHeaderStyle).constraint(Constraint.length(1)));
-      }
-      if (config.reverse()) {
-        rows.add(results.constraint(Constraint.fill()));
-        rows.add(queryRow);
-      } else {
-        rows.add(queryRow);
-        rows.add(results.constraint(Constraint.fill()));
-      }
+      headerRow().ifPresent(rows::add);
+      addInOrder(rows, queryRow, results.constraint(Constraint.fill()));
       rows.add(pane.constraint(config.previewSize()));
       return column(rows.toArray(new Element[0]));
     }
 
     // RIGHT (default): query row is full-width above the horizontal split
     List<Element> outerRows = new ArrayList<>();
-    if (!config.header().isEmpty()) {
-      outerRows.add(
-          text(config.header()).style(effectiveHeaderStyle).constraint(Constraint.length(1)));
-    }
+    headerRow().ifPresent(outerRows::add);
     StyledElement<?> splitRow =
         row(results.constraint(Constraint.fill()), pane.constraint(config.previewSize()))
             .constraint(Constraint.fill());
-
-    if (config.reverse()) {
-      outerRows.add(splitRow);
-      outerRows.add(queryRow);
-    } else {
-      outerRows.add(queryRow);
-      outerRows.add(splitRow);
-    }
+    addInOrder(outerRows, queryRow, splitRow);
     return column(outerRows.toArray(new Element[0]));
+  }
+
+  private Optional<Element> headerRow() {
+    if (config.header().isEmpty()) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        text(config.header()).style(effectiveHeaderStyle).constraint(Constraint.length(1)));
+  }
+
+  private void addInOrder(List<Element> rows, Element queryRow, Element resultArea) {
+    if (config.reverse()) {
+      rows.add(resultArea);
+      rows.add(queryRow);
+    } else {
+      rows.add(queryRow);
+      rows.add(resultArea);
+    }
   }
 
   private StyledElement<?> buildQueryRow() {
