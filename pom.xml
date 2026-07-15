@@ -4,14 +4,14 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>dev.uilab</groupId>
+  <groupId>me.neveux</groupId>
   <artifactId>garnish-parent</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <name>garnish-parent</name>
   <description>Tamboui component library — reactor root</description>
-  <url>https://github.com/aneveux/uilab</url>
+  <url>https://github.com/aneveux/garnish</url>
 
   <licenses>
     <license>
@@ -31,15 +31,15 @@
   </developers>
 
   <scm>
-    <connection>scm:git:https://github.com/aneveux/uilab.git</connection>
-    <developerConnection>scm:git:git@github.com:aneveux/uilab.git</developerConnection>
-    <url>https://github.com/aneveux/uilab/tree/main</url>
+    <connection>scm:git:https://github.com/aneveux/garnish.git</connection>
+    <developerConnection>scm:git:git@github.com:aneveux/garnish.git</developerConnection>
+    <url>https://github.com/aneveux/garnish/tree/main</url>
     <tag>HEAD</tag>
   </scm>
 
   <issueManagement>
     <system>GitHub Issues</system>
-    <url>https://github.com/aneveux/uilab/issues</url>
+    <url>https://github.com/aneveux/garnish/issues</url>
   </issueManagement>
 
   <modules>

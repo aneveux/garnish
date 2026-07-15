@@ -1,0 +1,19 @@
+{
+  "commits": {
+    "consistency": 5,
+    "security": 5,
+    "architecture": 5,
+    "vision": 5,
+    "dx": 5,
+    "debt": 5
+  },
+  "last_audit": {
+    "consistency": "2026-06-29",
+    "security": "2026-06-29",
+    "architecture": "2026-06-29",
+    "vision": "2026-06-29",
+    "dx": "2026-06-29",
+    "debt": "2026-06-29"
+  },
+  "last_nudge": null
+}

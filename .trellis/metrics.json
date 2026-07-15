@@ -1,0 +1,87 @@
+{
+  "tasks": [
+    {
+      "plan_id": "001",
+      "title": "garnish v0.1.0 Release Prep",
+      "path": "complex",
+      "agents_spawned": 7,
+      "review_verdict": "pass",
+      "fix_cycles": 0,
+      "tdd_used": true,
+      "tester_specialist": "java:java-tester",
+      "completed": "2026-06-26"
+    }
+  ,
+    {
+      "plan_id": "002",
+      "title": "garnish v0.1.0 Release Prep — Round 2",
+      "path": "complex",
+      "agents_spawned": 10,
+      "review_verdict": "pass",
+      "fix_cycles": 0,
+      "tdd_used": true,
+      "tester_specialist": "java:java-tester",
+      "completed": "2026-06-26"
+    }
+  ,
+    {
+      "plan_id": "003",
+      "title": "FuzzyPicker UI Polish — multi-select, icons, borders, markdown preview",
+      "path": "standard",
+      "agents_spawned": 3,
+      "review_verdict": "pass",
+      "fix_cycles": 0,
+      "tdd_used": true,
+      "tester_specialist": "java:java-tester",
+      "completed": "2026-06-26"
+    }
+  ,
+    {
+      "plan_id": "004",
+      "title": "FuzzyPicker TAB routing fix and RIGHT preview layout",
+      "path": "standard",
+      "agents_spawned": 3,
+      "review_verdict": "pass",
+      "fix_cycles": 0,
+      "tdd_used": true,
+      "tester_specialist": "java:java-tester",
+      "completed": "2026-06-26"
+    }
+  ,
+    {
+      "plan_id": null,
+      "title": "audit cleanup: Locale import + stale test comments",
+      "path": "simple",
+      "agents_spawned": 0,
+      "review_verdict": "none",
+      "fix_cycles": 0,
+      "tdd_used": false,
+      "tester_specialist": null,
+      "completed": "2026-06-26"
+    }
+  ,
+    {
+      "plan_id": null,
+      "title": "build: add .mise.toml — fix mvn -Pnative, update RELEASE-PLAN checklist",
+      "path": "simple",
+      "agents_spawned": 0,
+      "review_verdict": "none",
+      "fix_cycles": 0,
+      "tdd_used": false,
+      "tester_specialist": null,
+      "completed": "2026-06-29"
+    }
+  ,
+    {
+      "plan_id": null,
+      "title": "feat: two-stage Escape in multiSelect — first clears selection, second cancels",
+      "path": "simple",
+      "agents_spawned": 0,
+      "review_verdict": "none",
+      "fix_cycles": 0,
+      "tdd_used": true,
+      "tester_specialist": null,
+      "completed": "2026-06-29"
+    }
+  ]
+}

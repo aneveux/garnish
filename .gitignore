@@ -36,6 +36,9 @@ garnish-demo/garnish-demo
 .project
 *.swp
 
+# Jackknife (dependency inspection tool — generated, not source)
+.jackknife/
+
 # OS
 .DS_Store
 Thumbs.db

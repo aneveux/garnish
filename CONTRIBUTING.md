@@ -29,7 +29,7 @@ Correctness is pinned by `GoldenCorpusTest`, which asserts exact-order parity ag
 
 - Functional style, early returns, small focused methods, immutability by default.
 - Meaningful names over comments; no comments that restate the code.
-- The `dev.uilab.garnish.fuzzy` package has **zero Tamboui dependencies** — keep it that
+- The `me.neveux.garnish.fuzzy` package has **zero Tamboui dependencies** — keep it that
   way (it stays unit-testable and native-trivial).
 - The library depends on `tamboui-toolkit` only — **never a backend**. The app picks the
   backend.

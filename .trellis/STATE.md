@@ -1,10 +1,10 @@
 # Trellis State
 
 ## Current
-Focus: idle — native build fixed: .mise.toml pins oracle-graalvm-25 so mvn -Pnative works without manual JAVA_HOME.
-Plan: .trellis/plans/002-garnish-v010-release-prep-round2.md (done)
+Focus: idle — two-stage Escape in multiSelect: first Escape clears toggled selection, second Escape cancels.
+Plan: none
 Progress: done
-Last: 2026-06-29 11:05:00
+Last: 2026-06-29 09:23:11
 
 ## Pending Decisions
 - FuzzyPicker run()/runMulti()/runResult() throws IOException narrowing: blocked by Tamboui API — InlineToolkitRunner.build() and .run() both declare `throws Exception` (not IOException). Cannot narrow without catching Exception and rethrowing, which would hide non-IO failures. Revisit when Tamboui narrows its own API.

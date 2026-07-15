@@ -24,7 +24,7 @@ application (the demo uses `tamboui-jline3-backend`).
 
 ```xml
 <dependency>
-  <groupId>dev.uilab</groupId>
+  <groupId>me.neveux</groupId>
   <artifactId>garnish</artifactId>
   <version>0.1.0-SNAPSHOT</version>
 </dependency>
@@ -231,7 +231,7 @@ it unset to let CSS apply.
 ## Native image
 
 The library ships its GraalVM reachability metadata under
-`META-INF/native-image/dev.uilab/garnish/`, so downstream consumers building a native
+`META-INF/native-image/me.neveux/garnish/`, so downstream consumers building a native
 image get Tamboui's key bindings working without extra configuration. The picker itself
 adds no reflection: the matcher is pure arithmetic and the component is plain Tamboui
 elements.
