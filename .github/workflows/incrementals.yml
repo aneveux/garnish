@@ -1,0 +1,65 @@
+name: incrementals
+
+# Every commit on master is published as a unique, immutable Maven version
+# (0.3.0-rc<commitcount>.<sha>) to the static Maven repo served from gh-pages.
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: incrementals
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # git-changelist-maven-extension needs the full commit count
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: oracle
+          java-version: '25'
+          cache: maven
+
+      - name: Checkout existing Maven repo from gh-pages
+        uses: actions/checkout@v4
+        continue-on-error: true  # first run: gh-pages does not exist yet
+        with:
+          ref: gh-pages
+          path: maven-repo
+
+      - name: Ensure repo dir exists
+        run: mkdir -p "$GITHUB_WORKSPACE/maven-repo"
+
+      - name: Build, test, and deploy the incremental
+        run: >
+          mvn -B -Prelease -Dset.changelist -pl garnish -am clean deploy
+          -DaltDeploymentRepository=gh-pages::file://$GITHUB_WORKSPACE/maven-repo
+
+      - name: Publish javadoc (latest only)
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/maven-repo/apidocs"
+          mkdir -p "$GITHUB_WORKSPACE/maven-repo/apidocs"
+          cp -r garnish/target/reports/apidocs/. "$GITHUB_WORKSPACE/maven-repo/apidocs/" \
+            || cp -r garnish/target/site/apidocs/. "$GITHUB_WORKSPACE/maven-repo/apidocs/"
+          touch "$GITHUB_WORKSPACE/maven-repo/.nojekyll"
+
+      - name: Prune to the newest 5 versions + regenerate metadata
+        run: python3 .github/scripts/prune-maven-repo.py "$GITHUB_WORKSPACE/maven-repo" --keep 5
+
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./maven-repo
+          publish_branch: gh-pages
+          keep_files: false
+          force_orphan: true

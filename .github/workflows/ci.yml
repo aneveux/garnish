@@ -1,9 +1,7 @@
 name: CI
 
 on:
-  push:
-    branches: ["main"]
-  pull_request:
+  pull_request:  # master pushes are built + published by incrementals.yml
 
 jobs:
   build:

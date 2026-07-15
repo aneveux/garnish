@@ -3,7 +3,8 @@
 A personal component library for [Tamboui](https://github.com/tamboui/tamboui), the Java TUI
 framework. garnish holds the terminal UI components I reuse across CLI projects.
 
-> **Status:** v0.1.0. Published on GitHub Packages.
+> **Status:** every commit on `master` is published as an immutable version to a
+> token-free Maven repo on GitHub Pages.
 
 ## Requirements
 
@@ -15,22 +16,31 @@ framework. garnish holds the terminal UI components I reuse across CLI projects.
 garnish depends only on `tamboui-toolkit`. You pick a terminal backend in your own
 application (the demo uses `tamboui-jline3-backend`).
 
+garnish is published to a static Maven repository on GitHub Pages — **no token required**.
+Add the repository, then pin an exact version. Every commit on `master` produces a unique,
+immutable version like `0.3.0-rc474.9577fe6b8ea6`; browse the current list at
+[maven-metadata.xml](https://aneveux.github.io/garnish/me/neveux/garnish/maven-metadata.xml).
+
 ```xml
+<repositories>
+  <repository>
+    <id>garnish-gh-pages</id>
+    <url>https://aneveux.github.io/garnish/</url>
+    <releases><enabled>true</enabled></releases>
+    <snapshots><enabled>false</enabled></snapshots>
+  </repository>
+</repositories>
+
 <dependency>
   <groupId>me.neveux</groupId>
   <artifactId>garnish</artifactId>
-  <version>0.1.0</version>
+  <version>0.3.0-rc474.9577fe6b8ea6</version> <!-- pick a current version from the repo -->
 </dependency>
 ```
 
-garnish is published to GitHub Packages. Add the repository to your Maven settings or `pom.xml`:
-
-```xml
-<repository>
-  <id>github-garnish</id>
-  <url>https://maven.pkg.github.com/aneveux/garnish</url>
-</repository>
-```
+> Only the **latest 5** versions are retained, so treat a pinned version as short-lived —
+> bump to a current one when you update. Versions are immutable: a given version always
+> maps to the exact commit it was built from.
 
 ## Quick start
 
@@ -228,9 +238,27 @@ elements.
 
 ## Releasing
 
-The release plumbing (sources/javadoc jars, signing) lives behind the `release` profile.
-garnish is published to GitHub Packages. Maven Central is a future option once there is
-broader adoption.
+Publishing is fully automatic and modelled on [Jenkins Incrementals](https://www.jenkins.io/doc/developer/publishing/incrementals/).
+Every push to `master` triggers `.github/workflows/incrementals.yml`, which builds, tests,
+and deploys an immutable version to the `gh-pages` branch (served as a static Maven repo).
+
+- **Version scheme:** `${revision}${changelist}`. A local build resolves to
+  `0.3.0-SNAPSHOT`. CI passes `-Dset.changelist` and the
+  [`git-changelist-maven-extension`](https://github.com/jenkins-infra/incrementals-tools)
+  (in `.mvn/`) rewrites `changelist` to `-rc<commitcount>.<sha>` — one unique version per
+  commit. `flatten-maven-plugin` bakes the resolved version into the deployed POMs.
+- **Reproduce a versioned build locally** (clean tree required — the extension refuses to
+  run on uncommitted changes):
+
+  ```sh
+  mvn -Dset.changelist -DskipTests clean install
+  ```
+- **Retention:** `.github/scripts/prune-maven-repo.py` keeps the newest 5 versions and
+  regenerates `maven-metadata.xml`, bounding the Pages site.
+- **Tags** (`v*`) are human milestone markers: `release.yml` cuts a GitHub Release with
+  auto-generated notes, the matching jars, and a link to the update site plus the consumer
+  snippet for that version. They don't drive Maven publishing — the tagged commit was already
+  published when it landed on `master`.
 
 ## Contributing
 
