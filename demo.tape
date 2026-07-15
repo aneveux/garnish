@@ -8,7 +8,7 @@ Set Theme "Catppuccin Mocha"
 Set Padding 12
 
 # Build if needed, then launch the demo
-Type "cd garnish-demo && ./run.sh"
+Type "cd garnish-demo && ./run.sh --native"
 Enter
 Sleep 3s
 
@@ -40,6 +40,7 @@ Enter
 Sleep 1200ms
 
 # --- Beat 6: grammar query — prefix anchor + negation ---
+Backspace 3
 Type "^git !stash"
 Sleep 1s
 
@@ -50,6 +51,7 @@ Enter
 Sleep 1000ms
 
 # --- Beat 8: clear and show exact-match grammar ---
+Backspace 11
 Type "'commit"
 Sleep 900ms
 
