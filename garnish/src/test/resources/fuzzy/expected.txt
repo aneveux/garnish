@@ -1,0 +1,53 @@
+# query: gco
+git commit --amend
+git config --global
+GitConfigProvider.java
+git checkout
+src/main/java/dev/uilab/garnish/fuzzy/Scoring.java
+config/application.yaml
+
+# query: config
+git config --global
+configure-runtime.sh
+config/application.yaml
+GitConfigProvider.java
+
+# query: fzf
+src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
+src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
+src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
+
+# query: git
+git checkout
+git commit --amend
+git config --global
+GitConfigProvider.java
+git rebase --interactive
+.github/workflows/build.yml
+docs/algorithm.md
+src/main/java/dev/uilab/garnish/fuzzy/MatchResult.java
+src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
+src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
+src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
+config/application.yaml
+
+# query: fbb
+FooBarBaz.java
+
+# query: app
+config/application.yaml
+my-app/src/index.ts
+scrapple-game-engine
+src/main/java/dev/uilab/garnish/picker/FuzzyPicker.java
+
+# query: java
+src/main/java/dev/uilab/garnish/fuzzy/Scoring.java
+src/main/java/dev/uilab/garnish/picker/Garnish.java
+src/main/java/dev/uilab/garnish/fuzzy/MatchResult.java
+src/main/java/dev/uilab/garnish/fuzzy/FzfV2Matcher.java
+src/main/java/dev/uilab/garnish/fuzzy/FuzzyMatcher.java
+src/main/java/dev/uilab/garnish/picker/FuzzyPicker.java
+src/test/java/dev/uilab/garnish/fuzzy/FzfV2MatcherTest.java
+FooBarBaz.java
+GitConfigProvider.java
+

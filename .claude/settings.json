@@ -1,0 +1,35 @@
+{
+  "enabledPlugins": {
+    "java@claude-java-stack": true,
+    "java-core@claude-java-stack": true,
+    "java-logging@claude-java-stack": true,
+    "java-quarkus@claude-java-stack": true,
+    "jdtls-lsp@claude-plugins-official": true
+  },
+  "env": {
+    "ENABLE_LSP_TOOL": "1"
+  },
+  "extraKnownMarketplaces": {
+    "claude-java-stack": {
+      "source": {
+        "source": "directory",
+        "path": "/home/antoine/projects/claude-java-stack"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    }
+  },
+  "permissions": {
+    "allow": [
+      "Bash(gradle *)",
+      "Bash(./gradlew *)",
+      "Bash(mvn *)",
+      "Bash(quarkus *)"
+    ],
+    "deny": []
+  }
+}
