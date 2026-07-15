@@ -6,7 +6,7 @@
 
   <groupId>me.neveux</groupId>
   <artifactId>garnish-parent</artifactId>
-  <version>0.2.0</version>
+  <version>${revision}${changelist}</version>
   <packaging>pom</packaging>
 
   <name>garnish-parent</name>
@@ -33,8 +33,8 @@
   <scm>
     <connection>scm:git:https://github.com/aneveux/garnish.git</connection>
     <developerConnection>scm:git:git@github.com:aneveux/garnish.git</developerConnection>
-    <url>https://github.com/aneveux/garnish/tree/main</url>
-    <tag>HEAD</tag>
+    <url>https://github.com/aneveux/garnish/tree/master</url>
+    <tag>${scmTag}</tag>
   </scm>
 
   <issueManagement>
@@ -48,6 +48,13 @@
   </modules>
 
   <properties>
+    <!-- CI-friendly version — the git-changelist-maven-extension rewrites ${changelist}
+         to -rc<commitcount>.<sha> when built with -Dset.changelist (see .mvn/). A plain
+         local build resolves to ${revision}${changelist} = 0.3.0-SNAPSHOT. -->
+    <revision>0.3.0</revision>
+    <changelist>-SNAPSHOT</changelist>
+    <scmTag>HEAD</scmTag>
+
     <java.version>25</java.version>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -70,6 +77,7 @@
     <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
     <maven.enforcer.plugin.version>3.6.3</maven.enforcer.plugin.version>
     <spotless.version>3.8.0</spotless.version>
+    <flatten-maven-plugin.version>1.7.3</flatten-maven-plugin.version>
   </properties>
 
   <dependencyManagement>
@@ -122,6 +130,30 @@
         <configuration>
           <release>${maven.compiler.release}</release>
         </configuration>
+      </plugin>
+      <!-- Resolve ${revision}${changelist} in the deployed POMs — consumers have no such
+           properties, so the published POM must carry the concrete version. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <version>${flatten-maven-plugin.version}</version>
+        <configuration>
+          <updatePomFile>true</updatePomFile>
+          <flattenMode>resolveCiFriendliesOnly</flattenMode>
+          <outputDirectory>${project.build.directory}</outputDirectory>
+        </configuration>
+        <executions>
+          <execution>
+            <id>flatten</id>
+            <phase>process-resources</phase>
+            <goals><goal>flatten</goal></goals>
+          </execution>
+          <execution>
+            <id>flatten-clean</id>
+            <phase>clean</phase>
+            <goals><goal>clean</goal></goals>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -193,17 +225,4 @@
     </pluginManagement>
   </build>
 
-  <!-- GitHub Packages release: mvn deploy with GITHUB_TOKEN env var set -->
-  <profiles>
-    <profile>
-      <id>release</id>
-      <distributionManagement>
-        <repository>
-          <id>github</id>
-          <name>GitHub Packages</name>
-          <url>https://maven.pkg.github.com/aneveux/garnish</url>
-        </repository>
-      </distributionManagement>
-    </profile>
-  </profiles>
 </project>

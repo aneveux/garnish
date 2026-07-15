@@ -1,60 +1,67 @@
 name: release
 
+# Tags are human milestone markers. The tagged commit was already published as an
+# immutable incremental when it landed on master (see incrementals.yml); this workflow
+# just cuts a GitHub Release: auto-generated notes plus a link to the update site and a
+# copy-pasteable consumer snippet for the exact version this tag points at.
 on:
   push:
     tags: ['v*']
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # match the incremental version the commit was published under
       - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: oracle
           java-version: '25'
           cache: maven
-      - name: Build, test, and javadoc
-        run: mvn -B -Prelease verify javadoc:javadoc
+      - name: Build jars (incremental version)
+        run: mvn -B -Prelease -Dset.changelist -pl garnish -am clean package
+      - name: Derive the incremental version
+        id: ver
+        run: |
+          jar=$(ls garnish/target/garnish-*.jar | grep -v -- '-sources.jar' | grep -v -- '-javadoc.jar' | head -1)
+          version=$(basename "$jar" .jar)
+          version=${version#garnish-}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          append_body: true
           files: garnish/target/*.jar
+          body: |
+            **Update site:** https://aneveux.github.io/garnish/ · [maven-metadata.xml](https://aneveux.github.io/garnish/me/neveux/garnish/maven-metadata.xml)
 
-      # Maven Central publishing is deferred until the Tamboui dependency is a
-      # non-snapshot release (Central rejects SNAPSHOT-resolving artifacts). When it
-      # is, enable the step below with the Central credentials and GPG key configured.
-      #
-      # - name: Publish to Maven Central
-      #   run: mvn -B -Prelease -pl garnish deploy -DskipTests
-      #   env:
-      #     MAVEN_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
-      #     MAVEN_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
-      #     MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+            This tag points at the immutable version `${{ steps.ver.outputs.version }}`, published to the token-free Maven repo on GitHub Pages. Add the repository and pin the version:
 
-  pages:
-    needs: release
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 25
-        uses: actions/setup-java@v4
-        with:
-          distribution: oracle
-          java-version: '25'
-          cache: maven
-      - name: Generate javadoc
-        run: mvn -B -pl garnish -am javadoc:javadoc -DskipTests
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: garnish/target/site/apidocs
-      - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v4
+            ```xml
+            <repositories>
+              <repository>
+                <id>garnish-gh-pages</id>
+                <url>https://aneveux.github.io/garnish/</url>
+                <releases><enabled>true</enabled></releases>
+                <snapshots><enabled>false</enabled></snapshots>
+              </repository>
+            </repositories>
+
+            <dependency>
+              <groupId>me.neveux</groupId>
+              <artifactId>garnish</artifactId>
+              <version>${{ steps.ver.outputs.version }}</version>
+            </dependency>
+            ```
+
+            > Only the latest 5 versions are retained on the update site. Pin a current version and bump when you update.
+
+            ---
