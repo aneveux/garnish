@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>me.neveux</groupId>
+  <artifactId>garnish-parent</artifactId>
+  <versioning>
+    <latest>0.3.0-rc26.525365107c35</latest>
+    <release>0.3.0-rc26.525365107c35</release>
+    <versions>
+      <version>0.3.0-rc18.c4675cf52c99</version>
+      <version>0.3.0-rc19.33df2a_621f30</version>
+      <version>0.3.0-rc21.319f07b_f0fe5</version>
+      <version>0.3.0-rc25.ce2da_d7fe22c</version>
+      <version>0.3.0-rc26.525365107c35</version>
+    </versions>
+    <lastUpdated>20260716084137</lastUpdated>
+  </versioning>
+</metadata>

@@ -1,0 +1,74 @@
+<!-- SPDX-License-Identifier: MIT — Copyright garnish contributors -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>garnish — Maven repository</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5;
+           max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: 0.25rem; }
+    pre { background: rgba(127,127,127,0.12); padding: 0.75rem 1rem;
+          border-radius: 6px; overflow-x: auto; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    a { color: #2563eb; }
+    .muted { color: #6b7280; }
+    footer { margin-top: 2.5rem; border-top: 1px solid rgba(127,127,127,0.25);
+             padding-top: 0.75rem; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>garnish 🌿</h1>
+  <p>A token-free static Maven repository on GitHub Pages. Every commit on
+     <code>master</code> is published as a unique, immutable version — no
+     authentication required to consume it.</p>
+
+  <h2>Install</h2>
+  <p>Add the repository, then pin an exact version:</p>
+    <h3><code>me.neveux:garnish</code></h3>
+    <pre><code>&lt;repositories&gt;
+  &lt;repository&gt;
+    &lt;id&gt;garnish-gh-pages&lt;/id&gt;
+    &lt;url&gt;https://aneveux.github.io/garnish/&lt;/url&gt;
+    &lt;releases&gt;&lt;enabled&gt;true&lt;/enabled&gt;&lt;/releases&gt;
+    &lt;snapshots&gt;&lt;enabled&gt;false&lt;/enabled&gt;&lt;/snapshots&gt;
+  &lt;/repository&gt;
+&lt;/repositories&gt;
+
+&lt;dependency&gt;
+  &lt;groupId&gt;me.neveux&lt;/groupId&gt;
+  &lt;artifactId&gt;garnish&lt;/artifactId&gt;
+  &lt;version&gt;0.3.0-rc26.525365107c35&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+    <ul>
+      <li><a href="me/neveux/garnish/0.3.0-rc26.525365107c35/">0.3.0-rc26.525365107c35</a> <span class="muted">(latest)</span></li>
+      <li><a href="me/neveux/garnish/0.3.0-rc25.ce2da_d7fe22c/">0.3.0-rc25.ce2da_d7fe22c</a></li>
+      <li><a href="me/neveux/garnish/0.3.0-rc21.319f07b_f0fe5/">0.3.0-rc21.319f07b_f0fe5</a></li>
+      <li><a href="me/neveux/garnish/0.3.0-rc19.33df2a_621f30/">0.3.0-rc19.33df2a_621f30</a></li>
+      <li><a href="me/neveux/garnish/0.3.0-rc18.c4675cf52c99/">0.3.0-rc18.c4675cf52c99</a></li>
+    </ul>
+
+  <h2>Links</h2>
+  <ul>
+    <li><a href="apidocs/">API documentation</a> (latest version only)</li>
+    <li><a href="me/neveux/garnish/maven-metadata.xml">maven-metadata.xml</a></li>
+  </ul>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>Java 25+</li>
+    <li>Tamboui 0.4.x (depends only on <code>tamboui-toolkit</code>)</li>
+  </ul>
+
+  <p class="muted">Only the latest 5 versions are retained — pin an exact
+     version and bump when you update. Versions are immutable: a given version
+     always maps to the exact commit it was built from.</p>
+
+  <footer>
+    <a href="https://github.com/aneveux/garnish">garnish</a> · MIT ·
+    © garnish contributors · generated 2026-07-16 08:41:37 UTC
+  </footer>
+</body>
+</html>

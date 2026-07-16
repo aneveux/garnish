@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"me.neveux.garnish.core"},{"l":"me.neveux.garnish.fuzzy"},{"l":"me.neveux.garnish.fuzzy.grammar"},{"l":"me.neveux.garnish.picker"},{"l":"me.neveux.garnish.theme"}];updateSearchResults();
