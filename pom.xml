@@ -61,7 +61,7 @@
 
     <tamboui.version>0.4.0</tamboui.version>
     <junit.version>6.1.1</junit.version>
-    <assertj.version>3.27.3</assertj.version>
+    <assertj.version>3.27.7</assertj.version>
     <!-- reproducible builds — keep this fixed for byte-for-byte identical JARs -->
     <project.build.outputTimestamp>2026-07-15T09:23:25Z</project.build.outputTimestamp>
 
