@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0  # git-changelist-maven-extension needs the full commit count
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: oracle
           java-version: '25'
